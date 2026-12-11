@@ -19,23 +19,51 @@ Use this skill when a Laravel application needs to integrate the Tarmac package.
 
 ### 1. Inspect the Laravel app context
 
-- confirm the app is a Laravel project
-- inspect the target code paths where the package should be applied
+- confirm the app is a Laravel project with `refactor-circus/tarmac` installed and its migrations run
+- check `config/tarmac.php`: the documents disk (private; s3 when the `textract` parser reads PDFs), the default parser, and `tarmac.models` (a provider of `config/ai.php` and one of its models)
+- check that Impex's sweep (`impex:tick`) is on the schedule; a parse that polls its parser needs it
 
 ### 2. Apply the package's public API
 
-Document how to integrate Tarmac here, replacing this placeholder with the integration steps for your package.
+```php
+use RefactorCircus\Tarmac\Facades\Tarmac;
+
+$document = Tarmac::store('invoice.pdf', file_get_contents($path), $user);
+$extraction = Tarmac::process($document, $schema);          // parse, then extract
+// or, separately:
+$parse = Tarmac::parse($document, 'textract');
+$extraction = Tarmac::extract($parse, $schema, 'The total is the amount due.');
+```
+
+- Both answer at once with a pending record; the work is an Impex run. Read the result after `ParseSettledActionEvent` / `ExtractionSettledActionEvent`, or poll the record's `status`.
+- `$extraction->result` holds the values shaped as the schema; `$extraction->fields` holds, per field, the blocks it cites (page and box), its confidence and why it `needs_review`.
+- A schema is an object of `string`, `number`, `integer` and `boolean` properties, nested objects, and arrays of either. Give each property a `description`; list what must be found under `required`.
+- For a file of several documents, `Tarmac::split($parse, $types)` gives page ranges (`result['segments']`); extract each with `firstPage` and `lastPage`. `Tarmac::suggestSchema($parse)` proposes a schema; `Tarmac::outline($parse)` gives a table of contents.
+- Send what `needs_review` to a person. Never treat a value with `reasons` as verified.
+
+### 3. Test without a model
+
+```php
+$parser = Tarmac::fakeParser(['Invoice 1234', 'Total: $90.00']);
+$extractor = Tarmac::fakeExtractor([new ExtractedField('total', 90.0, ['p1-b2'])]);
+```
+
+Set `tarmac.flows.sync` to true in tests so runs finish inside the call.
 
 ## Rules, References, and Templates
 
 Read before executing:
 
-- no additional resource files for this skill
+- the package README, for the parsers, the review reasons, the API routes and the MCP tools
 
 ## Examples
 
-- describe a representative integration scenario for Tarmac
+- extract invoice numbers, totals and line items from supplier invoices, and queue the fields that need review
+- parse a manufacturer's price sheet with `textract` and read its table rows into a schema with an array of objects
 
 ## Anti-patterns
 
-- do not document package internals here; keep the skill focused on adoption in Laravel apps
+- do not read a document's file, or write parses, blocks or extractions, around Tarmac's actions
+- do not ask the model for its confidence; use the `confidence` and `reasons` Tarmac gives each field
+- do not put the documents disk on a public disk
+- do not retry a failed parse or extraction in a loop; read its `failure` first

@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace RefactorCircus\Tarmac\Domains\Analysis\Actions;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use RefactorCircus\Keystone\Actions\Action;
+use RefactorCircus\Tarmac\Domains\Analysis\Data\SplitParseData;
+use RefactorCircus\Tarmac\Domains\Analysis\Enums\AnalysisKind;
+use RefactorCircus\Tarmac\Domains\Analysis\Enums\AnalysisStatus;
+use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisRequestedActionEvent;
+use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisRequestingActionEvent;
+use RefactorCircus\Tarmac\Domains\Analysis\Models\AnalysisModel;
+use RefactorCircus\Tarmac\Domains\Parse\Enums\ParseStatus;
+use RefactorCircus\Tarmac\Domains\Parse\Models\ParseModel;
+
+/**
+ * Ask which type of document each page of a parse is, and where one document ends and the next begins. Stores a pending analysis; its Impex run starts once this commits and the parse is complete.
+ */
+final class SplitParseAction extends Action
+{
+    protected function handle(ParseModel $parse, SplitParseData $data): AnalysisModel
+    {
+        AnalysisRequestingActionEvent::dispatch($parse, AnalysisKind::Split);
+
+        $result = DB::transaction(fn (): AnalysisModel => $this->perform($parse, $data));
+
+        AnalysisRequestedActionEvent::dispatch($result);
+
+        return $result;
+    }
+
+    private function perform(ParseModel $parse, SplitParseData $data): AnalysisModel
+    {
+        if ($parse->status === ParseStatus::Failed) {
+            throw ValidationException::withMessages(['parse' => 'That parse failed, so there is nothing to analyse. Parse the document again.']);
+        }
+
+        return AnalysisModel::query()->create([
+            'parse_id' => $parse->id,
+            'kind' => AnalysisKind::Split,
+            'status' => AnalysisStatus::Pending,
+            'input' => $data->toArray(),
+        ])->setRelation('parse', $parse);
+    }
+}

@@ -1,8 +1,15 @@
 # Release Notes
 
-## [Unreleased](https://github.com/refactor-circus/tarmac/compare/v0.1.0...1.x)
+## [Unreleased](https://github.com/Refactor-Circus/Tarmac/compare/v0.1.0...main)
 
+### Added
 
-## [v0.1.0](https://github.com/refactor-circus/tarmac/compare/...v0.1.0) - 202x-xx-xx
-
-Initial pre-release.
+- Documents: upload, list, show and delete PDFs and images, kept on a private disk.
+- Parses: read a document into blocks with their page, box, grounding and confidence, and into Markdown, with the `vision` parser (a Cortex agent on the model of your choice) or the `textract` parser (Amazon Textract).
+- Extractions: read the fields of a JSON Schema from a parse with the `tarmac-extractor` Cortex agent; every value cites its blocks and is reviewed against them.
+- Analyses of a whole parse: split it into typed documents by page, outline it, or propose a schema for it; an extraction can read one page range.
+- A `data-automation` parser (Amazon Bedrock Data Automation), and a vision parser that reads long PDFs a few pages at a call.
+- Multipart uploads, an OpenAPI document and a generated TypeScript client.
+- An Atrium module: documents, parses with their blocks drawn on the page, extractions with the review of each field, and analyses.
+- Each parse, extraction and analysis runs as an Impex flow (`tarmac-parse`, `tarmac-extract`, `tarmac-analyze`).
+- A JSON API and MCP tools for every operation, audited by Keen.

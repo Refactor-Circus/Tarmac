@@ -1,0 +1,13 @@
+{
+  "key": "tarmac",
+  "shared_api": "2.0",
+  "root": "../../atrium",
+  "inputs": [
+    "src",
+    "../client/src",
+    "package.json",
+    "vite.config.ts",
+    "pnpm-lock.yaml"
+  ],
+  "hash": "6ac6fc578f6d49b372a17c3742541d742955e166d3a238ebbb359cc6508a823e"
+}

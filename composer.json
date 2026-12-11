@@ -1,13 +1,18 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
     "name": "refactor-circus/tarmac",
-    "description": "Agentic document extraction for the Refactor Circus suite",
+    "description": "Agentic document extraction for the Refactor Circus suite: parses PDFs and images into grounded blocks, then extracts schema-defined fields that cite the blocks they came from, run as Impex flows by Cortex agents on the model of your choice, served as a JSON API and MCP tools.",
     "keywords": [
         "laravel",
         "refactor-circus",
-        "tarmac"
+        "tarmac",
+        "document-extraction",
+        "ocr",
+        "idp",
+        "ai",
+        "bedrock"
     ],
-    "homepage": "https://github.com/refactor-circus/tarmac",
+    "homepage": "https://github.com/Refactor-Circus/Tarmac",
     "license": "MIT",
     "authors": [
         {
@@ -17,18 +22,32 @@
         }
     ],
     "require": {
-        "php": "^8.3",
-        "illuminate/support": "^12.0||^13.0"
+        "php": "^8.5",
+        "laravel/ai": "^1.2",
+        "laravel/framework": "^13.46",
+        "laravel/mcp": "^1.2.1",
+        "laravel/passport": "^13.12",
+        "refactor-circus/cortex": "^3.0",
+        "refactor-circus/impex": "^3.0",
+        "refactor-circus/keen": "^3.0",
+        "refactor-circus/keystone": "^3.0"
     },
     "require-dev": {
-        "larastan/larastan": "^3.9",
-        "laravel/pint": "^1.29",
-        "laravel/pao": "^1.0",
-        "orchestra/testbench": "^10.0||^11.0",
-        "pestphp/pest": "^4.6||^5.0",
-        "pestphp/pest-plugin-laravel": "^4.1||^5.0",
-        "pestphp/pest-plugin-type-coverage": "^4.0||^5.0",
-        "phpstan/extension-installer": "^1.4"
+        "aws/aws-sdk-php": "^3.369.1",
+        "dedoc/scramble": "^0.13.55",
+        "larastan/larastan": "^3.13",
+        "laravel/pao": "^1.1.5",
+        "laravel/pint": "^1.32.1, !=1.32.2",
+        "orchestra/testbench": "^11.3",
+        "pestphp/pest": "^5.3.4",
+        "pestphp/pest-plugin-laravel": "^5.0.1",
+        "pestphp/pest-plugin-type-coverage": "^5.0.3",
+        "phpstan/extension-installer": "^1.4.3",
+        "refactor-circus/ringside": "dev-main",
+        "refactor-circus/standards": "dev-main"
+    },
+    "suggest": {
+        "aws/aws-sdk-php": "Needed for the textract parser (^3.369), which reads text, tables and their positions with Amazon Textract."
     },
     "autoload": {
         "psr-4": {
@@ -80,8 +99,24 @@
             "@test:types",
             "@test:unit"
         ],
+        "client:generate": [
+            "@php vendor/bin/testbench scramble:export --path=openapi.json",
+            "npm --prefix client ci",
+            "npm --prefix client run generate",
+            "@php bin/client-stamp.php"
+        ],
         "clear": [
             "@php vendor/bin/testbench package:purge-skeleton --ansi"
+        ],
+        "local:install": [
+            "@php bin/composer-local.php",
+            "@putenv COMPOSER=composer.local.json",
+            "@composer install"
+        ],
+        "local:update": [
+            "@php bin/composer-local.php",
+            "@putenv COMPOSER=composer.local.json",
+            "@composer update"
         ]
     },
     "extra": {
@@ -92,15 +127,64 @@
             "aliases": {
                 "Tarmac": "RefactorCircus\\Tarmac\\Facades\\Tarmac"
             }
+        },
+        "atrium": {
+            "key": "tarmac",
+            "integration": "dist/atrium/integration.json",
+            "scripts": [
+                "dist/atrium/atrium.js"
+            ],
+            "styles": [
+                "dist/atrium/atrium.css"
+            ]
+        },
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
         }
     },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": true,
+            "refactor-circus/ringside": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-88pq-9bwm-q4nh": "Range >=1.0.0|>=0.8.0 is malformed: fixed in laravel/mcp 1.1.0 and 0.9.7",
+                    "PKSA-4hy6-m98j-dz9f": "Range >=12.45.0|<13.27.0 is malformed: fixed in 13.27.0",
+                    "PKSA-8qx3-n5y5-vvnd": "Range <11.44.1|>=12|<12.1.1 is malformed: fixed in 12.1.1"
+                }
+            }
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/Refactor-Circus/Keystone.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/Refactor-Circus/Cortex.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/Refactor-Circus/Impex.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/Refactor-Circus/Keen.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/Refactor-Circus/Ringside.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/Refactor-Circus/Standards.git"
+        }
+    ]
 }
