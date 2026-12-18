@@ -1,6 +1,6 @@
 # Release Notes
 
-## [Unreleased](https://github.com/Refactor-Circus/Tarmac/compare/v0.1.0...main)
+## [Unreleased](https://github.com/Refactor-Circus/Tarmac/compare/v0.2.0...HEAD)
 
 ### Added
 
@@ -22,7 +22,20 @@
 ### Upgrading
 
 - An app that has already run Tarmac's migration from the package must not run `vendor:publish --tag=tarmac-migrations`: it re-dates the file, and `migrate` would then try to create tables that exist. Copy the migration with its original name instead, so the migrations table already records it:
-
+  
   ```bash
   cp vendor/refactor-circus/tarmac/database/migrations/*.php database/migrations/
+  
   ```
+
+## [v0.2.0](https://github.com/Refactor-Circus/Tarmac/compare/v0.1.0...v0.2.0) - 2026-12-18
+
+### Changed
+
+- Tarmac no longer loads its migration: hosts publish it with `php artisan vendor:publish --tag=tarmac-migrations` and run it with `php artisan migrate`.
+- Requires Keen `^3.1`, which no longer loads its own migrations either: publish them with `php artisan vendor:publish --tag=keen-migrations` (and Impex's and Cortex's with `impex-migrations` and `cortex-migrations`) before `php artisan migrate`.
+- `main` is aliased as `0.2.x-dev`.
+
+### Upgrading
+
+- An app that has already run Tarmac's migration from the package must not run `vendor:publish --tag=tarmac-migrations`: it re-dates the file, and `migrate` would then try to create tables that exist. Copy the migration with its original name instead, so the migrations table already records it: `cp vendor/refactor-circus/tarmac/database/migrations/*.php database/migrations/`. Do the same for Keen's (see Keen v3.1.0).
