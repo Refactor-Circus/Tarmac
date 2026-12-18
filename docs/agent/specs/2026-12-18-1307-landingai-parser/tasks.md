@@ -24,5 +24,5 @@ depends on: 2
 files: README.md, CHANGELOG.md, AGENTS.md
 criteria: 12
 
-- [ ] 3.1 README (parser, config, async flow, adopt), CHANGELOG (Added, migration note), AGENTS.md role line
-- [ ] 3.2 Run composer test; all green
+- [x] 3.1 README (parser, config, async flow, adopt), CHANGELOG (Added, migration note), AGENTS.md role line
+- [x] 3.2 Run composer test; all green
