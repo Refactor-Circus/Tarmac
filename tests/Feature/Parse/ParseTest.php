@@ -29,7 +29,7 @@ function twoPages(): ParsedDocument
     return new ParsedDocument(2, [
         new ParsedBlock(1, BlockType::Header, 'ACME Ltd - page 1', new Box(0.1, 0.01, 0.8, 0.03), Grounding::Measured, 0.99),
         new ParsedBlock(1, BlockType::Title, "Invoice\n1234", new Box(0.1, 0.1, 0.5, 0.05), Grounding::Measured, 0.98),
-        new ParsedBlock(1, BlockType::Text, 'Bill to: Seclock', new Box(0.1, 0.2, 0.4, 0.04), Grounding::Measured, 0.97),
+        new ParsedBlock(1, BlockType::Text, 'Bill to: Acme', new Box(0.1, 0.2, 0.4, 0.04), Grounding::Measured, 0.97),
         new ParsedBlock(2, BlockType::Table, "| SKU | Qty |\n| --- | --- |\n| L9080 | 2 |", new Box(0.1, 0.1, 0.8, 0.2), Grounding::Measured, 0.91),
         new ParsedBlock(2, BlockType::Figure, '', null, Grounding::Estimated),
     ], ['pages' => 2]);
@@ -75,7 +75,7 @@ it('writes the parse as Markdown, a page at a time, without running headers', fu
     expect(Tarmac::parse(document())->markdown)->toBe(implode("\n\n", [
         '<!-- page 1 -->',
         '# Invoice 1234',
-        'Bill to: Seclock',
+        'Bill to: Acme',
         '<!-- page 2 -->',
         "| SKU | Qty |\n| --- | --- |\n| L9080 | 2 |",
         '*Figure*',
@@ -83,7 +83,7 @@ it('writes the parse as Markdown, a page at a time, without running headers', fu
 });
 
 it('refuses a parser that is not configured', function (): void {
-    expect(fn () => Tarmac::parse(document(), 'abbyy'))->toThrow(ValidationException::class, 'No parser [abbyy] is configured. There is: vision, textract, data-automation.');
+    expect(fn () => Tarmac::parse(document(), 'abbyy'))->toThrow(ValidationException::class, 'No parser [abbyy] is configured. There is: vision, textract, data-automation, landing-ai.');
 });
 
 it('reads with the parser a request names', function (): void {

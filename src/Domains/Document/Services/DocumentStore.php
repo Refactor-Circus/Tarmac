@@ -85,7 +85,7 @@ final class DocumentStore
      *
      * @return resource
      */
-    public function stream(DocumentModel $document)
+    public function stream(DocumentModel $document): mixed
     {
         $stream = $this->filesystem($document->disk)->readStream($document->path);
 
