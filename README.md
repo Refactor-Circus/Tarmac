@@ -15,8 +15,14 @@ Each parse, extraction and analysis is an [Impex](https://github.com/Refactor-Ci
 ```bash
 composer require refactor-circus/tarmac
 php artisan vendor:publish --tag=tarmac-config
+php artisan vendor:publish --tag=keen-migrations
+php artisan vendor:publish --tag=impex-migrations
+php artisan vendor:publish --tag=cortex-migrations
+php artisan vendor:publish --tag=tarmac-migrations
 php artisan migrate
 ```
+
+Neither Tarmac nor the Keen, Impex and Cortex it stands on loads its migrations itself: publish each into your app, as above, and `migrate` runs them with your own. Skip a tag whose migrations your app has already published.
 
 Tarmac requires Keystone, Keen, Impex and Cortex, and installs them with itself. The API signs in with Passport by default (`tarmac.routes.middleware` is `['api', 'auth:api']`); see Impex's README for the one-time Passport install. Impex needs its sweep on the schedule (`impex:tick`, every minute), which it registers itself unless `impex.timers.enabled` is off: a parse that polls its parser sleeps between asks, and the sweep is what wakes it.
 

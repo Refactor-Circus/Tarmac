@@ -19,7 +19,7 @@ Use this skill when a Laravel application needs to integrate the Tarmac package.
 
 ### 1. Inspect the Laravel app context
 
-- confirm the app is a Laravel project with `refactor-circus/tarmac` installed and its migrations run
+- confirm the app is a Laravel project with `refactor-circus/tarmac` installed, its migrations and those of Keen, Impex and Cortex published (`vendor:publish --tag=keen-migrations`, `impex-migrations`, `cortex-migrations`, `tarmac-migrations`) and run
 - check `config/tarmac.php`: the documents disk (private; s3 when the `textract` parser reads PDFs), the default parser, and `tarmac.models` (a provider of `config/ai.php` and one of its models)
 - check that Impex's sweep (`impex:tick`) is on the schedule; a parse that polls its parser needs it
 

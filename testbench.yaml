@@ -7,8 +7,14 @@ providers:
   # Holds the Scramble configuration `scramble:export` writes openapi.json with.
   - Workbench\App\Providers\WorkbenchServiceProvider
 
+# Tarmac and the suite packages it stands on publish their migrations
+# instead of loading them, so the workbench names them.
 migrations:
   - workbench/database/migrations
+  - vendor/refactor-circus/keen/database/migrations
+  - vendor/refactor-circus/impex/database/migrations
+  - vendor/refactor-circus/cortex/database/migrations
+  - database/migrations
 
 seeders:
   - Workbench\Database\Seeders\DatabaseSeeder
