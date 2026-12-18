@@ -13,3 +13,15 @@
 - An Atrium module: documents, parses with their blocks drawn on the page, extractions with the review of each field, and analyses.
 - Each parse, extraction and analysis runs as an Impex flow (`tarmac-parse`, `tarmac-extract`, `tarmac-analyze`).
 - A JSON API and MCP tools for every operation, audited by Keen.
+
+### Changed
+
+- Tarmac no longer loads its migration: hosts publish it with `php artisan vendor:publish --tag=tarmac-migrations` and run it with `php artisan migrate`.
+
+### Upgrading
+
+- An app that has already run Tarmac's migration from the package must not run `vendor:publish --tag=tarmac-migrations`: it re-dates the file, and `migrate` would then try to create tables that exist. Copy the migration with its original name instead, so the migrations table already records it:
+
+  ```bash
+  cp vendor/refactor-circus/tarmac/database/migrations/*.php database/migrations/
+  ```

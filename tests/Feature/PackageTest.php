@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -168,4 +169,20 @@ it('serves web mcp behind auth by default', function (): void {
 it('publishes its config and its migrations', function (): void {
     expect(array_keys(ServiceProvider::pathsToPublish(TarmacServiceProvider::class, 'tarmac-config')))->toHaveCount(1)
         ->and(array_keys(ServiceProvider::pathsToPublish(TarmacServiceProvider::class, 'tarmac-migrations')))->toHaveCount(1);
+});
+
+it('leaves its migration to the host, which publishes it', function (): void {
+    $source = realpath(__DIR__.'/../../database/migrations');
+
+    expect(array_map(realpath(...), app('migrator')->paths()))->not->toContain($source);
+
+    $published = fn (): array => glob(database_path('migrations/*_create_tarmac_tables.php')) ?: [];
+
+    try {
+        $this->artisan('vendor:publish', ['--tag' => 'tarmac-migrations'])->assertSuccessful();
+
+        expect($published())->toHaveCount(1);
+    } finally {
+        File::delete($published());
+    }
 });

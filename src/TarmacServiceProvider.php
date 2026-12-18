@@ -45,8 +45,6 @@ class TarmacServiceProvider extends PackageServiceProvider
         // Keen serves Tarmac's history route and tool; Tarmac decides who reads it.
         $this->registerHistoryRule();
 
-        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
-
         if (! $this->app->runningInConsole()) {
             return;
         }
