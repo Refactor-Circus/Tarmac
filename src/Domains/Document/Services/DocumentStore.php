@@ -12,7 +12,8 @@ use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
 
 /**
  * The disk documents are kept on (`tarmac.documents`): the only code that
- * writes, reads or deletes a document's file.
+ * writes, reads or deletes a document's file, or reads a file a document
+ * is adopted from.
  */
 final class DocumentStore
 {
@@ -76,6 +77,73 @@ final class DocumentStore
         }
 
         return $bytes;
+    }
+
+    /**
+     * A stream of a document's file, for handing a large file on without
+     * holding it in memory. The caller closes it.
+     *
+     * @return resource
+     */
+    public function stream(DocumentModel $document)
+    {
+        $stream = $this->filesystem($document->disk)->readStream($document->path);
+
+        return is_resource($stream) ? $stream : throw DocumentFileException::forMissing($document);
+    }
+
+    /**
+     * Whether the app has a disk of that name in config/filesystems.php.
+     */
+    public function hasDisk(string $disk): bool
+    {
+        return is_array($this->config->get('filesystems.disks.'.$disk));
+    }
+
+    /**
+     * A file on a disk, read once as a stream: its size, its SHA-256 and its
+     * first bytes (to tell what it is). Null when there is no such file.
+     *
+     * @return array{bytes: int, sha256: string, head: string}|null
+     */
+    public function inspect(string $disk, string $path): ?array
+    {
+        $filesystem = $this->filesystem($disk);
+
+        if (! $filesystem->exists($path)) {
+            return null;
+        }
+
+        $stream = $filesystem->readStream($path);
+
+        if (! is_resource($stream)) {
+            return null;
+        }
+
+        $hash = hash_init('sha256');
+        $bytes = 0;
+        $head = '';
+
+        try {
+            while (! feof($stream)) {
+                $chunk = fread($stream, 1024 * 1024);
+
+                if ($chunk === false) {
+                    break;
+                }
+
+                if (strlen($head) < 4096) {
+                    $head .= substr($chunk, 0, 4096 - strlen($head));
+                }
+
+                hash_update($hash, $chunk);
+                $bytes += strlen($chunk);
+            }
+        } finally {
+            fclose($stream);
+        }
+
+        return ['bytes' => $bytes, 'sha256' => hash_final($hash), 'head' => $head];
     }
 
     public function delete(DocumentModel $document): void

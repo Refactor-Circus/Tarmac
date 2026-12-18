@@ -21,6 +21,7 @@ use RefactorCircus\Tarmac\Domains\Parse\Testing\FakeParser;
 
 /**
  * @method static DocumentModel store(string $name, string $contents, ?Authenticatable $user = null)
+ * @method static DocumentModel adopt(string $disk, string $path, string $name, ?string $mimeType = null, ?Authenticatable $user = null)
  * @method static ParseModel parse(DocumentModel $document, ?string $parser = null)
  * @method static ExtractionModel extract(ParseModel $parse, array<array-key, mixed> $schema, ?string $instructions = null, ?int $firstPage = null, ?int $lastPage = null)
  * @method static AnalysisModel split(ParseModel $parse, list<array{name: string, description?: string|null}> $types)
