@@ -414,22 +414,36 @@ return [
     |
     | Tarmac keeps no history of its own. refactor-circus/keen, the suite's
     | audit log, is installed with it: Keen records what people do in Tarmac
-    | (documents uploaded and deleted, parses and extractions asked for) and
-    | serves that history through the `GET /api/tarmac/history` route
-    | (tarmac.history.index, behind the JSON API's middleware above) and the
-    | `list-tarmac-history-tool` MCP tool. A run's own bookkeeping (each parse
-    | and extraction it settles) is not audited; Impex's ledger holds it.
-    | Guests are refused; the whole history needs the tarmac.audit.view
-    | ability, one record's history `view` on it.
+    | (documents uploaded and deleted, parses and extractions asked for). A
+    | run's own bookkeeping (each parse and extraction it settles) is not
+    | audited; Impex's ledger holds it.
     |
     | enabled: On by default (TARMAC_AUDIT_ENABLED). Off, Keen records nothing
-    |          of Tarmac's, the history route answers 404 and the history tool
-    |          is not offered.
+    |          of Tarmac's and the history tool is not offered.
+    |
+    | keen.history: Tarmac serves that history itself, through Keen. Read
+    |          strictly: only the boolean true serves.
+    |   routes: The `GET /api/tarmac/history` route (tarmac.history.index),
+    |          behind the JSON API's middleware above
+    |          (TARMAC_KEEN_HISTORY_ROUTES).
+    |   mcp:   The `list-tarmac-history-tool` MCP tool, while auditing is on
+    |          (TARMAC_KEEN_HISTORY_MCP).
+    |          Both are on by default, as both are signed-in only. Guests are
+    |          refused; the whole history needs the tarmac.audit.view
+    |          ability, one record's history `view` on it. Keen's own
+    |          KEEN_HISTORY_ENABLED switches every package's history off.
     |
     */
 
     'audit' => [
         'enabled' => filter_var(env('TARMAC_AUDIT_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+    ],
+
+    'keen' => [
+        'history' => [
+            'routes' => filter_var(env('TARMAC_KEEN_HISTORY_ROUTES', true), FILTER_VALIDATE_BOOLEAN),
+            'mcp' => filter_var(env('TARMAC_KEEN_HISTORY_MCP', true), FILTER_VALIDATE_BOOLEAN),
+        ],
     ],
 
     /*

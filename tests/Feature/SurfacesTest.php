@@ -30,7 +30,7 @@ it('serves exactly these routes', function (): void {
         'tarmac.extractions.index' => 'GET api/tarmac/parses/{parse}/extractions',
         'tarmac.extractions.show' => 'GET api/tarmac/extractions/{extraction}',
         'tarmac.extractions.store' => 'POST api/tarmac/parses/{parse}/extractions',
-        // Keen's, served for Tarmac while it audits.
+        // Keen's, which Tarmac serves while tarmac.keen.history.routes is on.
         'tarmac.history.index' => 'GET api/tarmac/history',
         'tarmac.parses.index' => 'GET api/tarmac/documents/{document}/parses',
         'tarmac.parses.show' => 'GET api/tarmac/parses/{parse}',

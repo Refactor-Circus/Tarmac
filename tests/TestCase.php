@@ -6,6 +6,7 @@ namespace RefactorCircus\Tarmac\Tests;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Ai\AiServiceProvider;
@@ -32,7 +33,7 @@ abstract class TestCase extends Orchestra
     /**
      * Tarmac with what it stands on: Passport (whose `auth:api` guards its
      * JSON API and MCP route by default), laravel/mcp, the AI SDK, Keen (the
-     * audit log, which serves Tarmac's history), Impex (which runs its
+     * audit log, through which Tarmac serves its history), Impex (which runs its
      * flows) and Cortex (which serves its agents' prompts).
      *
      * @return array<int, class-string>
@@ -54,6 +55,9 @@ abstract class TestCase extends Orchestra
     {
         parent::setUp();
 
+        // No test reaches LandingAI, AWS or anything else: a request no
+        // fake answers fails the test.
+        Http::preventStrayRequests();
         Storage::fake('documents');
     }
 
