@@ -5,10 +5,10 @@ depends on: none
 files: database/migrations/2026_01_01_000001_add_adopted_to_tarmac_documents_table.php, src/Domains/Document/Models/DocumentModel.php, src/Domains/Document/Data/AdoptDocumentData.php, src/Domains/Document/Actions/AdoptDocumentAction.php, src/Domains/Document/Actions/DeleteDocumentAction.php, src/Domains/Document/Events/DocumentAdoptingActionEvent.php, src/Domains/Document/Events/DocumentAdoptedActionEvent.php, src/Domains/Document/Services/DocumentStore.php, src/Tarmac.php, src/Facades/Tarmac.php, tests/Pest.php, tests/Feature/Document/AdoptDocumentTest.php
 criteria: 8, 9, 10
 
-- [ ] 1.1 Write tests for adopting, its refusals and deleting an adopted document
-- [ ] 1.2 Migration, model cast, Data, action, events, DocumentStore stream/inspect, delete keeps adopted files
-- [ ] 1.3 `Tarmac::adopt()`, facade docblock, parity internal list
-- [ ] 1.4 Run composer test:unit; all green
+- [x] 1.1 Write tests for adopting, its refusals and deleting an adopted document
+- [x] 1.2 Migration, model cast, Data, action, events, DocumentStore stream/inspect, delete keeps adopted files
+- [x] 1.3 `Tarmac::adopt()`, facade docblock, parity internal list
+- [x] 1.4 Run composer test:unit; all green
 
 ## Group 2: LandingAI parser
 depends on: 1
