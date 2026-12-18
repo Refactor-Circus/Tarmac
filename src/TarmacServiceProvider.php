@@ -42,7 +42,10 @@ class TarmacServiceProvider extends PackageServiceProvider
         $this->registerNotFoundResponses();
         $this->registerMcpServer();
 
-        // Keen serves Tarmac's history route and tool; Tarmac decides who reads it.
+        // Tarmac serves its history through Keen (the route here, the tool in
+        // TarmacServer), each behind its `tarmac.keen.history.*` flag, and
+        // decides who reads it.
+        $this->loadApiRoutesFrom(fn () => Keen::historyRoutes('tarmac'));
         $this->registerHistoryRule();
 
         if (! $this->app->runningInConsole()) {
@@ -59,7 +62,7 @@ class TarmacServiceProvider extends PackageServiceProvider
     }
 
     /**
-     * Who may read Tarmac's history, which Keen serves. Guests are refused.
+     * Who may read Tarmac's history, served through Keen. Guests are refused.
      * The whole history needs `tarmac.audit.view`; one record's history
      * needs `view` on it (`viewAny` on its class once it is gone). With
      * `tarmac.authorization.enabled` off every signed-in user may read it.

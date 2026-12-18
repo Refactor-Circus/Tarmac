@@ -29,6 +29,15 @@ enum BlockType: string
     }
 
     /**
+     * Whether the block is a title or a heading: the blocks that may carry
+     * a level.
+     */
+    public function heading(): bool
+    {
+        return $this === self::Title || $this === self::Heading;
+    }
+
+    /**
      * Whether the block repeats on every page and says nothing of its own:
      * left out of the parse's markdown, kept as a block.
      */

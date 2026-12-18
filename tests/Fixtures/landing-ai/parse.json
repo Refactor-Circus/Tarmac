@@ -1,0 +1,69 @@
+{
+    "markdown": "<a id='1f6a2c1e-0b1d-4a57-9a43-6c1b8e0f2a01'></a>\n\n# Purchase Order 77\n\n<a id='2b7c3d2f-1c2e-4b68-8b54-7d2c9f1a3b12'></a>\n\nShip to Acme, 1 Main St.\n\n<a id='0-1'></a>\n\n<table id=\"0-1\"><tr><td id=\"0-2\">SKU</td><td id=\"0-3\">Qty</td></tr><tr><td id=\"0-4\">L9080 | 626</td><td id=\"0-5\">2</td></tr></table>\n\n<a id='3c8d4e3a-2d3f-4c79-9c65-8e3d0a2b4c23'></a>\n\nPage 1 of 2\n\n<a id='4d9e5f4b-3e4a-4d8a-ad76-9f4e1b3c5d34'></a>\n\n<::A bar chart of orders by month.: figure::>\n\n<a id='5eaf6a5c-4f5b-4e9b-be87-a05f2c4d6e45'></a>\n\nACME LOCKS — CONFIDENTIAL",
+    "chunks": [
+        {
+            "markdown": "<a id='1f6a2c1e-0b1d-4a57-9a43-6c1b8e0f2a01'></a>\n\n# Purchase Order 77",
+            "type": "text",
+            "id": "1f6a2c1e-0b1d-4a57-9a43-6c1b8e0f2a01",
+            "grounding": {"box": {"left": 0.1, "top": 0.05, "right": 0.6, "bottom": 0.09}, "page": 0}
+        },
+        {
+            "markdown": "<a id='2b7c3d2f-1c2e-4b68-8b54-7d2c9f1a3b12'></a>\n\nShip to Acme, 1 Main St.",
+            "type": "text",
+            "id": "2b7c3d2f-1c2e-4b68-8b54-7d2c9f1a3b12",
+            "grounding": {"box": {"left": 0.1, "top": 0.15, "right": 0.9, "bottom": 0.2}, "page": 0}
+        },
+        {
+            "markdown": "<a id='0-1'></a>\n\n<table id=\"0-1\"><tr><td id=\"0-2\">SKU</td><td id=\"0-3\">Qty</td></tr><tr><td id=\"0-4\">L9080 | 626</td><td id=\"0-5\">2</td></tr></table>",
+            "type": "table",
+            "id": "0-1",
+            "grounding": {"box": {"left": 0.1, "top": 0.4, "right": 0.9, "bottom": 0.6}, "page": 0}
+        },
+        {
+            "markdown": "<a id='3c8d4e3a-2d3f-4c79-9c65-8e3d0a2b4c23'></a>\n\nPage 1 of 2",
+            "type": "marginalia",
+            "id": "3c8d4e3a-2d3f-4c79-9c65-8e3d0a2b4c23",
+            "grounding": {"box": {"left": 0.4, "top": 0.95, "right": 0.6, "bottom": 0.98}, "page": 0}
+        },
+        {
+            "markdown": "<a id='4d9e5f4b-3e4a-4d8a-ad76-9f4e1b3c5d34'></a>\n\n<::A bar chart of orders by month.: figure::>",
+            "type": "figure",
+            "id": "4d9e5f4b-3e4a-4d8a-ad76-9f4e1b3c5d34",
+            "grounding": {"box": {"left": 0.1, "top": 0.2, "right": 0.9, "bottom": 0.7}, "page": 1}
+        },
+        {
+            "markdown": "<a id='5eaf6a5c-4f5b-4e9b-be87-a05f2c4d6e45'></a>\n\nACME LOCKS — CONFIDENTIAL",
+            "type": "marginalia",
+            "id": "5eaf6a5c-4f5b-4e9b-be87-a05f2c4d6e45",
+            "grounding": {"box": {"left": 0.1, "top": 0.01, "right": 0.9, "bottom": 0.03}, "page": 1}
+        }
+    ],
+    "splits": [
+        {
+            "class": "full",
+            "identifier": "full",
+            "pages": [0, 1],
+            "markdown": "",
+            "chunks": ["1f6a2c1e-0b1d-4a57-9a43-6c1b8e0f2a01", "2b7c3d2f-1c2e-4b68-8b54-7d2c9f1a3b12", "0-1", "3c8d4e3a-2d3f-4c79-9c65-8e3d0a2b4c23", "4d9e5f4b-3e4a-4d8a-ad76-9f4e1b3c5d34", "5eaf6a5c-4f5b-4e9b-be87-a05f2c4d6e45"]
+        }
+    ],
+    "grounding": {
+        "1f6a2c1e-0b1d-4a57-9a43-6c1b8e0f2a01": {"box": {"left": 0.1, "top": 0.05, "right": 0.6, "bottom": 0.09}, "page": 0, "type": "chunkTitle", "confidence": 0.98, "low_confidence_spans": []},
+        "2b7c3d2f-1c2e-4b68-8b54-7d2c9f1a3b12": {"box": {"left": 0.1, "top": 0.15, "right": 0.9, "bottom": 0.2}, "page": 0, "type": "chunkText", "confidence": 0.71, "low_confidence_spans": []},
+        "0-1": {"box": {"left": 0.1, "top": 0.4, "right": 0.9, "bottom": 0.6}, "page": 0, "type": "table"},
+        "0-2": {"box": {"left": 0.1, "top": 0.4, "right": 0.5, "bottom": 0.5}, "page": 0, "type": "tableCell"},
+        "3c8d4e3a-2d3f-4c79-9c65-8e3d0a2b4c23": {"box": {"left": 0.4, "top": 0.95, "right": 0.6, "bottom": 0.98}, "page": 0, "type": "chunkPageNumber", "confidence": 0.99, "low_confidence_spans": []},
+        "4d9e5f4b-3e4a-4d8a-ad76-9f4e1b3c5d34": {"box": {"left": 0.1, "top": 0.2, "right": 0.9, "bottom": 0.7}, "page": 1, "type": "chunkFigure", "confidence": null, "low_confidence_spans": []},
+        "5eaf6a5c-4f5b-4e9b-be87-a05f2c4d6e45": {"box": {"left": 0.1, "top": 0.01, "right": 0.9, "bottom": 0.03}, "page": 1, "type": "chunkMarginalia", "confidence": 0.95, "low_confidence_spans": []}
+    },
+    "metadata": {
+        "filename": "invoice.pdf",
+        "org_id": "org_fixture",
+        "page_count": 2,
+        "duration_ms": 4210,
+        "credit_usage": 6.0,
+        "job_id": "cmfx0parsesync0000fixture",
+        "version": "dpt-2-20251103",
+        "failed_pages": []
+    }
+}

@@ -170,8 +170,9 @@ function parityGaps(): array
     $root = dirname(__DIR__).'/src';
 
     // What only a run itself does is no operation of the API: it settles
-    // its parse, its extraction and its analysis.
-    $internal = array_fill_keys(['SettleParseAction', 'SettleExtractionAction', 'SettleAnalysisAction'], ['http', 'mcp']);
+    // its parse, its extraction and its analysis. Adopting a file reads any
+    // path on any disk, so only the app's own code may ask for it.
+    $internal = array_fill_keys(['SettleParseAction', 'SettleExtractionAction', 'SettleAnalysisAction', 'AdoptDocumentAction'], ['http', 'mcp']);
 
     return Parity::gaps($root.'/Domains/*/Actions/*.php', [
         'http' => $root.'/Domains/*/Http/Requests/*.php',

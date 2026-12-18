@@ -7,7 +7,9 @@ namespace RefactorCircus\Tarmac\Mcp;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
+use Laravel\Mcp\Server\ServerContext;
 use Laravel\Mcp\Server\Tool;
+use RefactorCircus\Keen\Facades\Keen;
 use RefactorCircus\Keystone\Mcp\Server;
 use RefactorCircus\Tarmac\Domains\Analysis\Mcp\Tools\ListAnalysesTool;
 use RefactorCircus\Tarmac\Domains\Analysis\Mcp\Tools\OutlineParseTool;
@@ -62,4 +64,16 @@ final class TarmacServer extends Server
      * @var array<int, class-string<Tool>|Tool>
      */
     protected array $tools = self::TOOLS;
+
+    /**
+     * The declared tools, and Keen's `list-tarmac-history-tool` while
+     * `tarmac.keen.history.mcp` is on and Tarmac audits; decided again for
+     * every context.
+     */
+    public function createContext(): ServerContext
+    {
+        $this->tools = [...self::TOOLS, ...Keen::historyTools('tarmac')];
+
+        return parent::createContext();
+    }
 }

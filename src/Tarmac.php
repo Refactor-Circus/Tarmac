@@ -16,7 +16,10 @@ use RefactorCircus\Tarmac\Domains\Analysis\Enums\AnalysisKind;
 use RefactorCircus\Tarmac\Domains\Analysis\Models\AnalysisModel;
 use RefactorCircus\Tarmac\Domains\Analysis\Services\Analyzers;
 use RefactorCircus\Tarmac\Domains\Analysis\Testing\FakeAnalyzer;
+use RefactorCircus\Tarmac\Domains\Document\Actions\AdoptDocumentAction;
+use RefactorCircus\Tarmac\Domains\Document\Actions\DeleteDocumentAction;
 use RefactorCircus\Tarmac\Domains\Document\Actions\StoreDocumentAction;
+use RefactorCircus\Tarmac\Domains\Document\Data\AdoptDocumentData;
 use RefactorCircus\Tarmac\Domains\Document\Data\StoreDocumentData;
 use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
 use RefactorCircus\Tarmac\Domains\Extraction\Actions\ExtractFieldsAction;
@@ -52,6 +55,48 @@ class Tarmac
         );
 
         return $document;
+    }
+
+    /**
+     * Register a file already on one of the app's disks as a document,
+     * without copying it, as the given user or the signed-in one. It is
+     * checked as an upload is (`documents.max_bytes`, `documents.mimes`),
+     * and stays the app's: deleting the document leaves the file.
+     *
+     *     $document = Tarmac::adopt('s3', 'catalogs/locks-2027.pdf', 'Locks 2027.pdf');
+     *
+     * @param  string|null  $mimeType  Used only when the file's bytes do not say what it is.
+     */
+    public function adopt(string $disk, string $path, string $name, ?string $mimeType = null, ?Authenticatable $user = null): DocumentModel
+    {
+        /** @var DocumentModel $document */
+        $document = app(AdoptDocumentAction::class)->execute(
+            AdoptDocumentData::from(['disk' => $disk, 'path' => $path, 'name' => $name, 'mime_type' => $mimeType]),
+            $user ?? app(Auth::class)->guard()->user(),
+        );
+
+        return $document;
+    }
+
+    /**
+     * Delete a document, given as the model or its uuid, with everything
+     * parsed and extracted from it. An uploaded document's file goes with
+     * it; an adopted document's file is the app's and stays where it is.
+     * False when no document has that uuid, so deleting twice is safe.
+     *
+     *     Tarmac::delete($document->uuid);
+     */
+    public function delete(DocumentModel|string $document): bool
+    {
+        $document = is_string($document) ? DocumentModel::query()->where('uuid', $document)->first() : $document;
+
+        if ($document === null) {
+            return false;
+        }
+
+        app(DeleteDocumentAction::class)->execute($document);
+
+        return true;
     }
 
     /**

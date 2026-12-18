@@ -31,8 +31,12 @@ use RefactorCircus\Tarmac\Facades\Tarmac;
 use RefactorCircus\Tarmac\Support\Authorization\TarmacAbilities;
 use RefactorCircus\Tarmac\Support\Tables;
 use RefactorCircus\Tarmac\TarmacServiceProvider;
+use RefactorCircus\Tarmac\Tests\Concerns\PublishesIntoScratchPaths;
 
-uses(RebootsWithConfig::class);
+// vendor:publish writes into the host's database/ and config/: a scratch
+// copy of each, never Testbench's skeleton, whose migrations the suite's
+// other parallel workers run.
+uses(RebootsWithConfig::class, PublishesIntoScratchPaths::class);
 
 it('registers with keystone as tarmac', function (): void {
     $package = app(PackageRegistry::class)->get('tarmac');

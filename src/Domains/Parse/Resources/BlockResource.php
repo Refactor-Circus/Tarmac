@@ -28,6 +28,7 @@ final class BlockResource extends JsonResource
             'reference' => $schema->string()->description('What an extracted field cites, such as p1-b3.')->required(),
             'page' => $schema->integer()->description('Counted from 1.')->required(),
             'type' => $schema->string()->enum(array_column(BlockType::cases(), 'value'))->required(),
+            'level' => $schema->integer()->min(1)->max(6)->nullable()->description('A title\'s or heading\'s depth, 1 to 6, when its parser knows it.')->required(),
             'text' => $schema->string()->description('The block\'s text; a table is a Markdown table.')->required(),
             'box' => $schema->object([
                 'left' => $schema->number()->required(),
@@ -52,6 +53,7 @@ final class BlockResource extends JsonResource
             'reference' => $block->reference,
             'page' => $block->page,
             'type' => $block->type->value,
+            'level' => $block->level,
             'text' => $block->text,
             'box' => $block->box()?->toArray(),
             'grounding' => $block->grounding->value,

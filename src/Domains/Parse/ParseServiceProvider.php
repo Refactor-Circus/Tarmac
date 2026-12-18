@@ -11,6 +11,7 @@ use RefactorCircus\Impex\Domains\Run\Events\RunFailed;
 use RefactorCircus\Keystone\Support\ServiceProvider;
 use RefactorCircus\Tarmac\Domains\Parse\Agents\ParserAgent;
 use RefactorCircus\Tarmac\Domains\Parse\Contracts\DataAutomationClient;
+use RefactorCircus\Tarmac\Domains\Parse\Contracts\LandingAiClient;
 use RefactorCircus\Tarmac\Domains\Parse\Contracts\TextractClient;
 use RefactorCircus\Tarmac\Domains\Parse\Events\ParseRequestedActionEvent;
 use RefactorCircus\Tarmac\Domains\Parse\Flows\ParseDocumentFlow;
@@ -18,6 +19,7 @@ use RefactorCircus\Tarmac\Domains\Parse\Listeners\FailParse;
 use RefactorCircus\Tarmac\Domains\Parse\Listeners\StartParse;
 use RefactorCircus\Tarmac\Domains\Parse\Services\AwsDataAutomationClient;
 use RefactorCircus\Tarmac\Domains\Parse\Services\AwsTextractClient;
+use RefactorCircus\Tarmac\Domains\Parse\Services\HttpLandingAiClient;
 use RefactorCircus\Tarmac\Domains\Parse\Services\Parsers;
 use RefactorCircus\Tarmac\Support\FlowRunner;
 
@@ -34,6 +36,7 @@ class ParseServiceProvider extends ServiceProvider
 
         $this->app->bind(TextractClient::class, AwsTextractClient::class);
         $this->app->bind(DataAutomationClient::class, AwsDataAutomationClient::class);
+        $this->app->bind(LandingAiClient::class, HttpLandingAiClient::class);
 
         $this->app->afterResolving(FlowRegistry::class, function (FlowRegistry $flows): void {
             if (! $flows->has(FlowRunner::PARSE)) {

@@ -13,6 +13,7 @@ use RefactorCircus\Tarmac\Domains\Parse\Models\ParseModel;
 use RefactorCircus\Tarmac\Domains\Parse\Policies\BlockPolicy;
 use RefactorCircus\Tarmac\Domains\Parse\Policies\ParsePolicy;
 use RefactorCircus\Tarmac\Domains\Parse\Services\DataAutomationParser;
+use RefactorCircus\Tarmac\Domains\Parse\Services\LandingAiParser;
 use RefactorCircus\Tarmac\Domains\Parse\Services\TextractParser;
 use RefactorCircus\Tarmac\Domains\Parse\Services\VisionParser;
 
@@ -66,6 +67,10 @@ return [
     | data-automation: Amazon Bedrock Data Automation, a project's standard
     |           output for documents: measured boxes, no confidence. Needs
     |           aws/aws-sdk-php, an s3 documents disk, and the project below.
+    | landing-ai: LandingAI's Agentic Document Extraction (DPT-2): measured
+    |           boxes and a confidence for most blocks. Small documents are
+    |           read at once, large ones as a LandingAI parse job the parse
+    |           polls. Needs a LandingAI API key (see LandingAI below).
     |
     */
 
@@ -75,6 +80,7 @@ return [
         'vision' => VisionParser::class,
         'textract' => TextractParser::class,
         'data-automation' => DataAutomationParser::class,
+        'landing-ai' => LandingAiParser::class,
     ],
 
     /*
@@ -145,6 +151,57 @@ return [
         'profile_arn' => env('TARMAC_DATA_AUTOMATION_PROFILE'),
         'stage' => 'LIVE',
         'output_path' => 'tarmac/data-automation',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | LandingAI
+    |--------------------------------------------------------------------------
+    |
+    | The `landing-ai` parser: LandingAI's ADE Parse API, called with Laravel's
+    | HTTP client. https://docs.landing.ai/ade/parse
+    |
+    | key:            Your LandingAI API key (LANDINGAI_API_KEY), sent as a
+    |                 Bearer token. SECURITY: keep it in the environment, never
+    |                 in this file. Without one every landing-ai parse fails.
+    | url:            The API's base URL. The EU's is
+    |                 https://api.va.eu-west-1.landing.ai.
+    | model:          The parsing model (TARMAC_LANDING_AI_MODEL): dpt-2-latest,
+    |                 or a dated snapshot to pin one.
+    | mode:           auto: a document within sync_max_bytes is parsed at once,
+    |                 a larger one, or one LandingAI refuses as over what it
+    |                 parses at once (100 pages), becomes a parse job (up to
+    |                 1 GB or 6,000 pages) that the parse polls, every
+    |                 limits.poll_seconds, up to limits.poll_attempts times:
+    |                 raise those for long documents.
+    |                 sync: always at once; a refusal fails the parse.
+    |                 async: always a parse job.
+    | sync_max_bytes: The largest document auto mode parses at once.
+    | timeout / connect_timeout: Seconds one call may take, or take to
+    |                 connect. A parse at once runs inside one step of the
+    |                 parse's run: keep timeout within your queue's.
+    | retry:          A 429 (rate limited) or 503 is tried again `times` more
+    |                 times, `sleep_ms` apart and doubling, or after the
+    |                 Retry-After LandingAI sends. Any other failure fails the
+    |                 parse at once.
+    |
+    | The document is uploaded to LandingAI, which keeps it as its terms and
+    | your account's data retention setting say.
+    |
+    */
+
+    'landing_ai' => [
+        'key' => env('LANDINGAI_API_KEY'),
+        'url' => env('TARMAC_LANDING_AI_URL', 'https://api.va.landing.ai'),
+        'model' => env('TARMAC_LANDING_AI_MODEL', 'dpt-2-latest'),
+        'mode' => 'auto',
+        'sync_max_bytes' => 10 * 1024 * 1024,
+        'timeout' => 300,
+        'connect_timeout' => 10,
+        'retry' => [
+            'times' => 2,
+            'sleep_ms' => 1500,
+        ],
     ],
 
     /*
@@ -357,22 +414,36 @@ return [
     |
     | Tarmac keeps no history of its own. refactor-circus/keen, the suite's
     | audit log, is installed with it: Keen records what people do in Tarmac
-    | (documents uploaded and deleted, parses and extractions asked for) and
-    | serves that history through the `GET /api/tarmac/history` route
-    | (tarmac.history.index, behind the JSON API's middleware above) and the
-    | `list-tarmac-history-tool` MCP tool. A run's own bookkeeping (each parse
-    | and extraction it settles) is not audited; Impex's ledger holds it.
-    | Guests are refused; the whole history needs the tarmac.audit.view
-    | ability, one record's history `view` on it.
+    | (documents uploaded and deleted, parses and extractions asked for). A
+    | run's own bookkeeping (each parse and extraction it settles) is not
+    | audited; Impex's ledger holds it.
     |
     | enabled: On by default (TARMAC_AUDIT_ENABLED). Off, Keen records nothing
-    |          of Tarmac's, the history route answers 404 and the history tool
-    |          is not offered.
+    |          of Tarmac's and the history tool is not offered.
+    |
+    | keen.history: Tarmac serves that history itself, through Keen. Read
+    |          strictly: only the boolean true serves.
+    |   routes: The `GET /api/tarmac/history` route (tarmac.history.index),
+    |          behind the JSON API's middleware above
+    |          (TARMAC_KEEN_HISTORY_ROUTES).
+    |   mcp:   The `list-tarmac-history-tool` MCP tool, while auditing is on
+    |          (TARMAC_KEEN_HISTORY_MCP).
+    |          Both are on by default, as both are signed-in only. Guests are
+    |          refused; the whole history needs the tarmac.audit.view
+    |          ability, one record's history `view` on it. Keen's own
+    |          KEEN_HISTORY_ENABLED switches every package's history off.
     |
     */
 
     'audit' => [
         'enabled' => filter_var(env('TARMAC_AUDIT_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+    ],
+
+    'keen' => [
+        'history' => [
+            'routes' => filter_var(env('TARMAC_KEEN_HISTORY_ROUTES', true), FILTER_VALIDATE_BOOLEAN),
+            'mcp' => filter_var(env('TARMAC_KEEN_HISTORY_MCP', true), FILTER_VALIDATE_BOOLEAN),
+        ],
     ],
 
     /*

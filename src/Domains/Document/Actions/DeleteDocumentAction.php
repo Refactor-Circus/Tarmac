@@ -13,6 +13,7 @@ use RefactorCircus\Tarmac\Domains\Document\Services\DocumentStore;
 
 /**
  * Delete a document: its file, and everything parsed and extracted from it.
+ * An adopted document's file is the app's, and stays where it is.
  */
 final class DeleteDocumentAction extends Action
 {
@@ -35,6 +36,8 @@ final class DeleteDocumentAction extends Action
     {
         $document->delete();
 
-        $this->store->delete($document);
+        if (! $document->adopted) {
+            $this->store->delete($document);
+        }
     }
 }

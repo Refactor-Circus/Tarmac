@@ -1,0 +1,13 @@
+{
+    "job_id": "cmfx34ewm0000hyoqkh9dzd8n",
+    "status": "failed",
+    "received_at": 1797600000,
+    "created_at": 1797600000,
+    "progress": 0.2,
+    "org_id": "org_fixture",
+    "version": "dpt-2-20251103",
+    "data": null,
+    "output_url": null,
+    "metadata": null,
+    "failure_reason": "The document is password protected."
+}
