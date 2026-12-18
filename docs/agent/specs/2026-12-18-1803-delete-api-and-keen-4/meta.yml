@@ -1,6 +1,6 @@
 id: 2026-12-18-1803-delete-api-and-keen-4
 title: 'Delete API and Keen 4'
-status: approved
+status: done
 approval: "self-approved by the build agent; decided during build, pending owner review"
 created: '2026-12-18 18:03'
 requested_by: 'owner follow-up to 2026-12-18-1307-landingai-parser (Almanac purge, requester AC 91, Keen 4.0)'
