@@ -16,8 +16,14 @@
 - A `landing-ai` parser (LandingAI Agentic Document Extraction, DPT-2): small documents at once, large ones as LandingAI parse jobs the parse polls; configured in `tarmac.landing_ai` (`LANDINGAI_API_KEY`).
 - `Tarmac::adopt($disk, $path, $name)` registers a file already on one of the app's disks as a document without copying it; deleting the document leaves the file. It adds a migration, `2026_01_01_000001_add_adopted_to_tarmac_documents_table.php`: hosts that already published Tarmac's migration copy just this file into `database/migrations` before `php artisan migrate`.
 
+- `Tarmac::delete($document)` deletes a document, given as the model or its uuid, with everything read from it; `false` for a uuid no document has. An adopted document's file stays on its disk. Consumers call it rather than the internal `DeleteDocumentAction`.
+- Blocks carry a heading `level` (1-6) when their parser knows it (`landing-ai`), in the API's and MCP's block resource too; the parse's Markdown writes headings by it. `ParseModel::pageMarkdown()` gives each page's Markdown by page number. It adds a migration, `2026_01_01_000002_add_level_to_tarmac_blocks_table.php`, to copy as the `adopted` one above.
+- `tarmac.keen.history.routes` and `tarmac.keen.history.mcp` (`TARMAC_KEEN_HISTORY_ROUTES`, `TARMAC_KEEN_HISTORY_MCP`, both on by default) serve Tarmac's history route and MCP tool through Keen.
+
 ### Changed
 
+- Breaking: requires Keen `^4.0`. Keen no longer adds `GET api/tarmac/history` and `list-tarmac-history-tool` itself; Tarmac registers them (`Keen::historyRoutes('tarmac')`, `Keen::historyTools('tarmac')`) behind its `tarmac.keen.history.*` flags. Cortex no longer offers `tarmac__list-tarmac-history-tool` to its agents.
+- Breaking: a LandingAI heading's text no longer starts with its Markdown marks (`# Purchase Order 77` is now `Purchase Order 77`, level 1).
 - Tarmac no longer loads its migration: hosts publish it with `php artisan vendor:publish --tag=tarmac-migrations` and run it with `php artisan migrate`.
 - Requires Keen `^3.1`, which no longer loads its own migrations either: publish them with `php artisan vendor:publish --tag=keen-migrations` (and Impex's and Cortex's with `impex-migrations` and `cortex-migrations`) before `php artisan migrate`.
 

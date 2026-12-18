@@ -35,12 +35,17 @@ $extraction = Tarmac::process($document, $schema);          // parse, then extra
 // or, separately:
 $parse = Tarmac::parse($document, 'textract');
 $extraction = Tarmac::extract($parse, $schema, 'The total is the amount due.');
+
+$pages = $parse->refresh()->pageMarkdown();                 // [1 => '# Invoice 1234 ...', 2 => '...']
+Tarmac::delete($document);                                 // or its uuid; false when there is none
 ```
 
 - Both answer at once with a pending record; the work is an Impex run. Read the result after `ParseSettledActionEvent` / `ExtractionSettledActionEvent`, or poll the record's `status`.
 - `$extraction->result` holds the values shaped as the schema; `$extraction->fields` holds, per field, the blocks it cites (page and box), its confidence and why it `needs_review`.
 - A schema is an object of `string`, `number`, `integer` and `boolean` properties, nested objects, and arrays of either. Give each property a `description`; list what must be found under `required`.
 - For a file of several documents, `Tarmac::split($parse, $types)` gives page ranges (`result['segments']`); extract each with `firstPage` and `lastPage`. `Tarmac::suggestSchema($parse)` proposes a schema; `Tarmac::outline($parse)` gives a table of contents.
+- Delete documents with `Tarmac::delete($document)` (the model or its uuid), never the internal `DeleteDocumentAction`. It removes the parses and extractions with it; an adopted document's file stays on its disk.
+- A title or heading block may carry a `level` (1-6) when its parser knows it (LandingAI does); `$parse->pageMarkdown()` gives each page's Markdown by page number.
 - Send what `needs_review` to a person. Never treat a value with `reasons` as verified.
 
 ### 3. Test without a model
