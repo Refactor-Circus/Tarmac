@@ -17,6 +17,7 @@
 ### Changed
 
 - Tarmac no longer loads its migration: hosts publish it with `php artisan vendor:publish --tag=tarmac-migrations` and run it with `php artisan migrate`.
+- Requires Keen `^3.1`, which no longer loads its own migrations either: publish them with `php artisan vendor:publish --tag=keen-migrations` (and Impex's and Cortex's with `impex-migrations` and `cortex-migrations`) before `php artisan migrate`.
 
 ### Upgrading
 
