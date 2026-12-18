@@ -17,6 +17,7 @@ use RefactorCircus\Tarmac\Domains\Analysis\Models\AnalysisModel;
 use RefactorCircus\Tarmac\Domains\Analysis\Services\Analyzers;
 use RefactorCircus\Tarmac\Domains\Analysis\Testing\FakeAnalyzer;
 use RefactorCircus\Tarmac\Domains\Document\Actions\AdoptDocumentAction;
+use RefactorCircus\Tarmac\Domains\Document\Actions\DeleteDocumentAction;
 use RefactorCircus\Tarmac\Domains\Document\Actions\StoreDocumentAction;
 use RefactorCircus\Tarmac\Domains\Document\Data\AdoptDocumentData;
 use RefactorCircus\Tarmac\Domains\Document\Data\StoreDocumentData;
@@ -75,6 +76,27 @@ class Tarmac
         );
 
         return $document;
+    }
+
+    /**
+     * Delete a document, given as the model or its uuid, with everything
+     * parsed and extracted from it. An uploaded document's file goes with
+     * it; an adopted document's file is the app's and stays where it is.
+     * False when no document has that uuid, so deleting twice is safe.
+     *
+     *     Tarmac::delete($document->uuid);
+     */
+    public function delete(DocumentModel|string $document): bool
+    {
+        $document = is_string($document) ? DocumentModel::query()->where('uuid', $document)->first() : $document;
+
+        if ($document === null) {
+            return false;
+        }
+
+        app(DeleteDocumentAction::class)->execute($document);
+
+        return true;
     }
 
     /**
