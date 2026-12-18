@@ -27,10 +27,10 @@
         "laravel/framework": "^13.46",
         "laravel/mcp": "^1.2.1",
         "laravel/passport": "^13.12",
-        "refactor-circus/cortex": "^3.0",
-        "refactor-circus/impex": "^3.0",
+        "refactor-circus/cortex": "^4.0",
+        "refactor-circus/impex": "^4.0",
         "refactor-circus/keen": "^4.0",
-        "refactor-circus/keystone": "^3.0"
+        "refactor-circus/keystone": "^4.0"
     },
     "require-dev": {
         "aws/aws-sdk-php": "^3.369.1",
@@ -139,7 +139,7 @@
             ]
         },
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     },
     "config": {

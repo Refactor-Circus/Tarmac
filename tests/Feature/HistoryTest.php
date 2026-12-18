@@ -117,8 +117,9 @@ it('is pulled by cortex, each declared tool under the package\'s name', function
             ->and(strlen($name))->toBeLessThanOrEqual(64);
     }
 
-    // Keen 4 hooks no history tool on: Cortex pulls the declared tools only.
-    expect($tools->has('tarmac__list-tarmac-history-tool'))->toBeFalse()
+    // Cortex 4 reads the tools TarmacServer::createContext() serves, so the
+    // history tool Tarmac opts in to reaches agents too.
+    expect($tools->has('tarmac__list-tarmac-history-tool'))->toBeTrue()
         ->and($tools->tagsFor('tarmac__parse-document-tool'))->toBe(['tarmac']);
 });
 
