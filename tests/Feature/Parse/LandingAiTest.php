@@ -70,16 +70,46 @@ it('turns LandingAI chunks into grounded blocks', function (): void {
     $parsed = (new LandingAiBlocks)->map(landingAi('parse'));
 
     expect($parsed->pages)->toBe(2)
-        ->and(array_map(fn ($block): array => [$block->page, $block->type, $block->text, $block->confidence], $parsed->blocks))->toBe([
-            [1, BlockType::Heading, '# Purchase Order 77', 0.98],
-            [1, BlockType::Text, 'Ship to Acme, 1 Main St.', 0.71],
-            [1, BlockType::Table, "| SKU | Qty |\n| --- | --- |\n| L9080 \\| 626 | 2 |", null],
-            [1, BlockType::Footer, 'Page 1 of 2', 0.99],
-            [2, BlockType::Figure, 'A bar chart of orders by month.', null],
-            [2, BlockType::Header, 'ACME LOCKS — CONFIDENTIAL', 0.95],
+        ->and(array_map(fn ($block): array => [$block->page, $block->type, $block->level, $block->text, $block->confidence], $parsed->blocks))->toBe([
+            [1, BlockType::Heading, 1, 'Purchase Order 77', 0.98],
+            [1, BlockType::Text, null, 'Ship to Acme, 1 Main St.', 0.71],
+            [1, BlockType::Table, null, "| SKU | Qty |\n| --- | --- |\n| L9080 \\| 626 | 2 |", null],
+            [1, BlockType::Footer, null, 'Page 1 of 2', 0.99],
+            [2, BlockType::Figure, null, 'A bar chart of orders by month.', null],
+            [2, BlockType::Header, null, 'ACME LOCKS — CONFIDENTIAL', 0.95],
         ])
         ->and($parsed->blocks[0]->box?->toArray())->toBe(['left' => 0.1, 'top' => 0.05, 'width' => 0.5, 'height' => 0.04])
         ->and(array_unique(array_map(fn ($block): string => $block->grounding->value, $parsed->blocks)))->toBe([Grounding::Measured->value]);
+});
+
+it('reads a heading\'s level from its Markdown marks, and leaves the marks out of its text', function (string $markdown, ?int $level, string $text): void {
+    $response = landingAi('parse');
+    $response['chunks'][0]['markdown'] = "<a id='1f6a2c1e-0b1d-4a57-9a43-6c1b8e0f2a01'></a>\n\n".$markdown;
+
+    $heading = (new LandingAiBlocks)->map($response)->blocks[0];
+
+    expect($heading->type)->toBe(BlockType::Heading)
+        ->and($heading->level)->toBe($level)
+        ->and($heading->text)->toBe($text);
+})->with([
+    'level 2' => ['## Terms and conditions', 2, 'Terms and conditions'],
+    'level 6' => ['###### Note', 6, 'Note'],
+    'no marks' => ['Terms', null, 'Terms'],
+    'seven marks are not a heading mark' => ['####### Seven', null, '####### Seven'],
+    'a mark without a space' => ['#hashtag', null, '#hashtag'],
+]);
+
+it('keeps the level a LandingAI heading had, and writes the parse\'s Markdown by it', function (): void {
+    $response = landingAi('parse');
+    $response['chunks'][0]['markdown'] = '### Purchase Order 77';
+    Http::fake(['api.va.landing.ai/v1/ade/parse' => Http::response($response)]);
+
+    $parse = Tarmac::parse(document(), 'landing-ai');
+
+    expect($parse->blocks[0]->level)->toBe(3)
+        ->and($parse->blocks[0]->text)->toBe('Purchase Order 77')
+        ->and($parse->blocks[1]->level)->toBeNull()
+        ->and($parse->markdown)->toStartWith("<!-- page 1 -->\n\n### Purchase Order 77\n\nShip to");
 });
 
 it('records the pages LandingAI could not read, and keeps the rest', function (): void {

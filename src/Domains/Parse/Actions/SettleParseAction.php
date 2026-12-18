@@ -79,6 +79,7 @@ final class SettleParseAction extends Action
                 'page' => $page,
                 'position' => $position + 1,
                 'type' => $block->type->value,
+                'level' => $block->level,
                 'text' => $block->text,
                 'left' => $block->box?->left,
                 'top' => $block->box?->top,

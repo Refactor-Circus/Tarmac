@@ -13,6 +13,8 @@ use RefactorCircus\Keystone\Models\Concerns\DispatchesModelEvents;
 use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
 use RefactorCircus\Tarmac\Domains\Extraction\Models\ExtractionModel;
 use RefactorCircus\Tarmac\Domains\Parse\Enums\ParseStatus;
+use RefactorCircus\Tarmac\Domains\Parse\Services\MarkdownAssembler;
+use RefactorCircus\Tarmac\Domains\Parse\Support\ParsedBlock;
 use RefactorCircus\Tarmac\Support\Concerns\HasPublicUuid;
 use RefactorCircus\Tarmac\Support\Tables;
 
@@ -82,5 +84,20 @@ final class ParseModel extends Model
     public function extractions(): HasMany
     {
         return $this->hasMany(ExtractionModel::class, 'parse_id')->orderBy('id');
+    }
+
+    /**
+     * Each page's Markdown, keyed by page number from 1, for every page of
+     * the parse: its blocks as the parse's Markdown writes them, without the
+     * page comments and running headers or footers. A page with nothing to
+     * show is an empty string; a parse without blocks answers none.
+     *
+     * @return array<int, string>
+     */
+    public function pageMarkdown(): array
+    {
+        $blocks = array_values($this->blocks->map(fn (BlockModel $block): ParsedBlock => $block->toParsedBlock())->all());
+
+        return $blocks === [] ? [] : app(MarkdownAssembler::class)->pages($blocks, $this->page_count ?? 0);
     }
 }

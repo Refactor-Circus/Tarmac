@@ -23,8 +23,9 @@ use RefactorCircus\Tarmac\Domains\Parse\Support\ParsedDocument;
  *   own `type`. Marginalia is a header in the top half of its page and a
  *   footer in the bottom half.
  * - The text is the chunk's Markdown without LandingAI's `<a id>` anchors,
- *   with `<::…::>` descriptions unwrapped. Heading marks (`#`) are kept. An
- *   HTML table becomes a Markdown table.
+ *   with `<::…::>` descriptions unwrapped. A heading's Markdown marks
+ *   (`## Terms`) become its level (2) and leave its text. An HTML table
+ *   becomes a Markdown table.
  * - Pages are 0-based in the response and 1-based here; boxes are the
  *   page fractions LandingAI measured (`left`, `top`, `right`, `bottom`).
  * - The confidence is the `grounding` map's, when it gives one.
@@ -78,6 +79,7 @@ final class LandingAiBlocks
             $box = $this->box($place['box'] ?? null);
             $type = $this->type($detail['type'] ?? null, $chunk['type'] ?? null, $box);
             $text = $this->text(is_string($chunk['markdown'] ?? null) ? $chunk['markdown'] : '', $type);
+            [$level, $text] = $type->heading() ? $this->heading($text) : [null, $text];
 
             if ($text === '' && $type !== BlockType::Figure) {
                 continue;
@@ -85,7 +87,7 @@ final class LandingAiBlocks
 
             $confidence = is_numeric($detail['confidence'] ?? null) ? min(1.0, max(0.0, (float) $detail['confidence'])) : null;
             $pages = max($pages, $page);
-            $blocks[] = new ParsedBlock($page, $type, $text, $box, Grounding::Measured, $confidence);
+            $blocks[] = new ParsedBlock($page, $type, $text, $box, Grounding::Measured, $confidence, $level);
         }
 
         if ($blocks === []) {
@@ -123,6 +125,21 @@ final class LandingAiBlocks
         $text = trim($text);
 
         return $type === BlockType::Table && stripos($text, '<table') !== false ? $this->table($text) : $text;
+    }
+
+    /**
+     * A heading's level from its leading Markdown marks, and its text
+     * without them; no level when it has none.
+     *
+     * @return array{0: int|null, 1: string}
+     */
+    private function heading(string $text): array
+    {
+        if (preg_match('/^(#{1,6})[ \t]+(.*)$/s', $text, $match) !== 1) {
+            return [null, $text];
+        }
+
+        return [strlen($match[1]), trim($match[2])];
     }
 
     /**

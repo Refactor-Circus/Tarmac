@@ -62,6 +62,7 @@ it('gives each block the reference an extraction cites, counted per page', funct
     expect($blocks->pluck('reference')->all())->toBe(['p1-b1', 'p1-b2', 'p1-b3', 'p2-b1', 'p2-b2'])
         ->and($blocks->pluck('position')->all())->toBe([1, 2, 3, 4, 5])
         ->and($blocks[1]->type)->toBe(BlockType::Title)
+        ->and($blocks[1]->level)->toBeNull()
         ->and($blocks[1]->box()?->toArray())->toBe(['left' => 0.1, 'top' => 0.1, 'width' => 0.5, 'height' => 0.05])
         ->and($blocks[1]->grounding)->toBe(Grounding::Measured)
         ->and($blocks[1]->confidence)->toBe(0.98)
@@ -80,6 +81,56 @@ it('writes the parse as Markdown, a page at a time, without running headers', fu
         "| SKU | Qty |\n| --- | --- |\n| L9080 | 2 |",
         '*Figure*',
     ]));
+});
+
+it('writes a heading with a level as that many marks', function (): void {
+    Tarmac::fakeParser(new ParsedDocument(1, [
+        new ParsedBlock(1, BlockType::Title, 'Catalog', level: 1),
+        new ParsedBlock(1, BlockType::Heading, 'Locks', level: 2),
+        new ParsedBlock(1, BlockType::Heading, 'Mortise locks', level: 3),
+        new ParsedBlock(1, BlockType::Heading, 'Exits'),
+        new ParsedBlock(1, BlockType::Text, 'Not a heading', level: 2),
+        new ParsedBlock(1, BlockType::Heading, 'Too deep', level: 7),
+    ]));
+
+    $this->actingAs($owner = user());
+    $parse = Tarmac::parse(document($owner));
+    $shown = $this->getJson(route('tarmac.parses.show', $parse->uuid))->assertOk()->json('data.blocks');
+
+    expect($parse->blocks->pluck('level')->all())->toBe([1, 2, 3, null, null, null])
+        ->and(array_column($shown, 'level'))->toBe([1, 2, 3, null, null, null])
+        ->and($parse->markdown)->toBe(implode("\n\n", [
+            '<!-- page 1 -->', '# Catalog', '## Locks', '### Mortise locks', '## Exits', 'Not a heading', '## Too deep',
+        ]));
+});
+
+it('gives each page\'s Markdown, for every page of the parse', function (): void {
+    Tarmac::fakeParser(new ParsedDocument(4, [
+        new ParsedBlock(1, BlockType::Header, 'ACME Ltd - page 1'),
+        new ParsedBlock(1, BlockType::Title, 'Invoice 1234', level: 1),
+        new ParsedBlock(1, BlockType::Text, 'Bill to: Acme'),
+        new ParsedBlock(2, BlockType::Footer, 'Page 2'),
+        new ParsedBlock(3, BlockType::Heading, 'Lines', level: 2),
+        new ParsedBlock(3, BlockType::Figure, ''),
+    ]));
+
+    $parse = Tarmac::parse(document());
+
+    expect($parse->pageMarkdown())->toBe([
+        1 => "# Invoice 1234\n\nBill to: Acme",
+        2 => '',
+        3 => "## Lines\n\n*Figure*",
+        4 => '',
+    ]);
+});
+
+it('gives no page Markdown for a parse without blocks', function (): void {
+    Tarmac::fakeParser(fn () => throw ParserException::forUnreadableAnswer('fake'));
+
+    $parse = Tarmac::parse(document());
+
+    expect($parse->status)->toBe(ParseStatus::Failed)
+        ->and($parse->pageMarkdown())->toBe([]);
 });
 
 it('refuses a parser that is not configured', function (): void {
