@@ -15,9 +15,9 @@ depends on: 1
 files: config/tarmac.php, src/Domains/Parse/Contracts/LandingAiClient.php, src/Domains/Parse/Services/HttpLandingAiClient.php, src/Domains/Parse/Services/LandingAiParser.php, src/Domains/Parse/Services/LandingAiBlocks.php, src/Domains/Parse/Exceptions/SyncLimitException.php, src/Domains/Parse/ParseServiceProvider.php, tests/Feature/Parse/LandingAiTest.php, tests/Fixtures/landing-ai/*.json
 criteria: 1, 2, 3, 4, 5, 6, 7, 11
 
-- [ ] 2.1 Write tests with Http::fake and OpenAPI-shaped fixtures: sync, job, output_url, failures, retries, block mapping, adopted document
-- [ ] 2.2 Contract, HTTP adapter, blocks mapper, parser, exception, binding, config section
-- [ ] 2.3 Run composer test:unit; all green
+- [x] 2.1 Write tests with Http::fake and OpenAPI-shaped fixtures: sync, job, output_url, failures, retries, block mapping, adopted document
+- [x] 2.2 Contract, HTTP adapter, blocks mapper, parser, exception, binding, config section
+- [x] 2.3 Run composer test:unit; all green
 
 ## Group 3: Docs and gate
 depends on: 2
