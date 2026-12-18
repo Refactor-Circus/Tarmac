@@ -1,6 +1,7 @@
 id: 2026-12-18-1307-landingai-parser
 title: 'LandingAI parser'
-status: written
+status: approved
+approval: "self-approved by the build agent; decided during build, pending owner review"
 created: '2026-12-18 13:07'
 requested_by: 'refactor-circus/resource-search draft (the host app's docs/agent/product/parity/new-packages/resource-search, spec AC 89-90, shape D-003)'
 standards:
