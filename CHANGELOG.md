@@ -13,6 +13,8 @@
 - An Atrium module: documents, parses with their blocks drawn on the page, extractions with the review of each field, and analyses.
 - Each parse, extraction and analysis runs as an Impex flow (`tarmac-parse`, `tarmac-extract`, `tarmac-analyze`).
 - A JSON API and MCP tools for every operation, audited by Keen.
+- A `landing-ai` parser (LandingAI Agentic Document Extraction, DPT-2): small documents at once, large ones as LandingAI parse jobs the parse polls; configured in `tarmac.landing_ai` (`LANDINGAI_API_KEY`).
+- `Tarmac::adopt($disk, $path, $name)` registers a file already on one of the app's disks as a document without copying it; deleting the document leaves the file. It adds a migration, `2026_01_01_000001_add_adopted_to_tarmac_documents_table.php`: hosts that already published Tarmac's migration copy just this file into `database/migrations` before `php artisan migrate`.
 
 ### Changed
 

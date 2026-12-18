@@ -20,7 +20,7 @@ Use this skill when a Laravel application needs to integrate the Tarmac package.
 ### 1. Inspect the Laravel app context
 
 - confirm the app is a Laravel project with `refactor-circus/tarmac` installed, its migrations and those of Keen, Impex and Cortex published (`vendor:publish --tag=keen-migrations`, `impex-migrations`, `cortex-migrations`, `tarmac-migrations`) and run
-- check `config/tarmac.php`: the documents disk (private; s3 when the `textract` parser reads PDFs), the default parser, and `tarmac.models` (a provider of `config/ai.php` and one of its models)
+- check `config/tarmac.php`: the documents disk (private; s3 when the `textract` parser reads PDFs), the default parser (`landing-ai` needs `LANDINGAI_API_KEY`; long documents need `tarmac.limits.poll_attempts` raised), and `tarmac.models` (a provider of `config/ai.php` and one of its models)
 - check that Impex's sweep (`impex:tick`) is on the schedule; a parse that polls its parser needs it
 
 ### 2. Apply the package's public API
@@ -29,6 +29,8 @@ Use this skill when a Laravel application needs to integrate the Tarmac package.
 use RefactorCircus\Tarmac\Facades\Tarmac;
 
 $document = Tarmac::store('invoice.pdf', file_get_contents($path), $user);
+// or a file already on one of the app's disks, without copying it (kept when the document is deleted):
+$document = Tarmac::adopt('s3', 'catalogs/locks-2027.pdf', 'Locks 2027.pdf');
 $extraction = Tarmac::process($document, $schema);          // parse, then extract
 // or, separately:
 $parse = Tarmac::parse($document, 'textract');
