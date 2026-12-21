@@ -1,0 +1,22 @@
+{
+    "job_id": "cmfx34ewm0000hyoqkh9dzd8n",
+    "received_at": 1797600000,
+    "created_at": 1797600000,
+    "progress": 1.0,
+    "org_id": "org_fixture",
+    "version": "dpt-2-20251103",
+    "failure_reason": null,
+    "status": "completed",
+    "data": null,
+    "output_url": "https://landingai-ade-output.s3.amazonaws.com/jobs/cmfx34ewm0000hyoqkh9dzd8n.json?X-Amz-Signature=fixture",
+    "metadata": {
+        "filename": "invoice.pdf",
+        "org_id": "org_fixture",
+        "page_count": 2,
+        "duration_ms": 4210,
+        "credit_usage": 6.0,
+        "job_id": "cmfx0parsesync0000fixture",
+        "version": "dpt-2-20251103",
+        "failed_pages": []
+    }
+}

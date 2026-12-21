@@ -340,6 +340,8 @@ export interface components {
                 page: number;
                 /** @enum {string} */
                 type: "title" | "heading" | "text" | "list" | "table" | "figure" | "form" | "header" | "footer" | "other";
+                /** @description A title's or heading's depth, 1 to 6, when its parser knows it. */
+                level: number | null;
                 /** @description The block's text; a table is a Markdown table. */
                 text: string;
                 /** @description Where it sits on the page, as fractions of the page's width and height from its top left corner. */

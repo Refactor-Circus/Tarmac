@@ -82,6 +82,10 @@ $extraction->fields;        // one entry per field:
 // ]
 ```
 
+A file the app already keeps on one of its disks can be registered without copying it: `Tarmac::adopt('s3', 'catalogs/locks-2027.pdf', 'Locks 2027.pdf')`. Its size and SHA-256 are read as a stream, its type from its bytes (a fourth argument names the type only for a format those bytes do not reveal), and `documents.max_bytes` and `documents.mimes` apply as to an upload. The file stays the app's: deleting the document leaves it in place. Adoption has no route or tool, since it reads any path on any disk; only the app's own code can ask for it. Hosts upgrading need the new migration (`2026_01_01_000001_add_adopted_to_tarmac_documents_table.php`).
+
+`Tarmac::delete($document)` deletes a document, given as the model or its uuid, with everything parsed and extracted from it, and answers `true`; for a uuid no document has it answers `false`, so deleting twice is safe. An uploaded document's file goes with it, an adopted one's stays where it is. It announces the deletion as the API's `DELETE` does (`DocumentDeletingActionEvent`, `DocumentDeletedActionEvent`), and checks no policy: it is the app's own code. Use it rather than the internal `DeleteDocumentAction`.
+
 The two steps are also separate: `Tarmac::parse($document, 'textract')` and `Tarmac::extract($parse, $schema, 'The total is the amount due.')`. An extraction may be asked for while its parse is still running; it waits for the parse, and fails with it.
 
 To be told when one finishes, listen for `ParseSettledActionEvent` and `ExtractionSettledActionEvent`; each also fires when its record starts running, so check `$event->parse->status->settled()`. For tests and small apps, `TARMAC_FLOWS_SYNC=true` runs them inside the asking call.
@@ -95,8 +99,13 @@ A parser reads a document into blocks. `tarmac.parser` names the default; a requ
 | `vision` | The model of `tarmac.models.parser`, through the `tarmac-parser` Cortex agent | The model's estimate (`grounding: estimated`) | None | A model that reads PDFs and images |
 | `textract` | Amazon Textract (layout and tables) | Measured (`grounding: measured`) | Per block | `aws/aws-sdk-php`; an s3 documents disk for PDFs |
 | `data-automation` | Amazon Bedrock Data Automation (a project's standard output) | Measured | None | `aws/aws-sdk-php`; an s3 documents disk; `tarmac.data_automation` |
+| `landing-ai` | LandingAI Agentic Document Extraction, ADE Parse (DPT-2 by default) | Measured | Per block, for most types | `LANDINGAI_API_KEY`; `tarmac.landing_ai` |
 
 The vision parser reads a PDF a few pages at a call (`tarmac.vision.pages_per_call`), sending the whole file each time, so a long document does not run into the model's output limit; it costs input tokens for the file on every call, and a document past `pages_per_call` x `max_calls` pages fails with a message. Data Automation writes its result under `tarmac.data_automation.output_path` on the documents disk, where Tarmac reads it; its project needs standard output for documents on, with bounding boxes and element granularity. Textract analyses an image at once and a PDF in the background from S3; its parse polls every `tarmac.limits.poll_seconds` for up to `poll_attempts` asks.
+
+The LandingAI parser calls LandingAI's ADE Parse API with Laravel's HTTP client (no SDK). In `tarmac.landing_ai.mode` `auto`, the default, a document within `sync_max_bytes` (10 MB) is parsed at once (`POST /v1/ade/parse`); a larger one, or one LandingAI refuses as over what it parses at once (100 pages), becomes an ADE parse job (`POST /v1/ade/parse/jobs`, up to 1 GB or 6,000 pages), which the parse's run polls (`GET /v1/ade/parse/jobs/{job_id}`) every `tarmac.limits.poll_seconds` for up to `poll_attempts` asks: raise those for long documents, since a job of hundreds of pages can take longer than the default 15 minutes. The run sleeps between asks and, after a restart, carries on with the same job rather than paying for a second one; LandingAI offers no callback for parse jobs, so there is no webhook. A result over 1 MB is fetched from the `output_url` LandingAI gives. `sync` and `async` modes force one way. Each chunk becomes a block: its page (1-based), its box, its type (`chunkTitle` a heading, marginalia a header or footer, logos, cards, signatures and codes figures), its confidence, and its Markdown without LandingAI's anchors, with HTML tables turned into Markdown tables. A heading's Markdown marks become its `level` (`## Terms` is a heading of level 2 with the text `Terms`). Pages LandingAI could not read are counted in the parse's `usage.failed_pages`. Only a 429 or 503 is tried again; the EU endpoint is `TARMAC_LANDING_AI_URL=https://api.va.eu-west-1.landing.ai`.
+
+A title or heading block carries a `level` (1 to 6) when its parser knows it: LandingAI's do, from their Markdown marks; Textract, Data Automation and the vision parser tell a title from a heading but not its depth, so theirs is `null`. The parse's Markdown writes a heading as that many `#` (a title without a level `#`, a heading `##`). `$parse->pageMarkdown()` gives the same Markdown a page at a time, keyed by page number from 1, for every page of the parse (an empty string for a page with nothing but running headers and footers); a parse without blocks gives `[]`. Hosts upgrading need the new migration (`2026_01_01_000002_add_level_to_tarmac_blocks_table.php`).
 
 Add your own by implementing `Domains\Parse\Contracts\Parser`:
 
@@ -169,7 +178,7 @@ Behind `tarmac.routes.middleware`, under `api/tarmac`:
 | `POST parses/{parse}/outlines` | Outline it. Answers `202`. |
 | `POST parses/{parse}/schemas` | Propose a schema (`instructions` optional). Answers `202`. |
 | `GET analyses/{analysis}` | Show an analysis. |
-| `GET history` | Tarmac's audit history, served by Keen. |
+| `GET history` | Tarmac's audit history, served through Keen while `tarmac.keen.history.routes` is on (the default). |
 
 Lists are cursor paginated (`per_page`, `cursor`). Records are addressed by uuid.
 
@@ -177,7 +186,7 @@ The API is described by `openapi.json`, and `client/` is `@refactor-circus/tarma
 
 ## MCP
 
-`TarmacServer` offers the same operations as tools (`store-document-tool`, `parse-document-tool`, `show-parse-tool`, `extract-fields-tool`, `show-extraction-tool`, `split-parse-tool`, `outline-parse-tool`, `suggest-schema-tool`, `show-analysis-tool` and the lists), over HTTP at `mcp/tarmac` and, while `APP_ENV` is `local`, over stdio as `php artisan mcp:start tarmac`. Cortex offers them to its agents as `tarmac__{tool}`.
+`TarmacServer` offers the same operations as tools (`store-document-tool`, `parse-document-tool`, `show-parse-tool`, `extract-fields-tool`, `show-extraction-tool`, `split-parse-tool`, `outline-parse-tool`, `suggest-schema-tool`, `show-analysis-tool` and the lists), over HTTP at `mcp/tarmac` and, while `APP_ENV` is `local`, over stdio as `php artisan mcp:start tarmac`. Cortex offers them to its agents as `tarmac__{tool}`. While `tarmac.keen.history.mcp` is on (the default) and Tarmac audits, the server also offers Keen's `list-tarmac-history-tool`; it is not one of the declared tools, so Cortex does not offer it.
 
 ## UI: Atrium (optional)
 
@@ -224,7 +233,7 @@ Neither calls a model. What the fake extractor answers is still checked against 
 
 ## What is not verified
 
-The suite scripts every model and stands in for Textract and Bedrock Data Automation with fake clients: nothing here has been run against a live Bedrock model, a live Textract or a live Data Automation project. `TextractBlocks` and `DataAutomationBlocks` are written against the shapes AWS documents; Data Automation's result files in particular (`job_metadata.json`, then each segment's standard output and its `elements`) should be checked against a real job before it is relied on.
+The suite scripts every model and stands in for Textract and Bedrock Data Automation with fake clients, and for LandingAI with faked HTTP responses: nothing here has been run against a live Bedrock model, a live Textract, a live Data Automation project or LandingAI's live API. `LandingAiBlocks` is written against LandingAI's published OpenAPI document (Gen1, DPT-2); the 422 it answers a document over its sync page limit with is recognised by its "must not exceed" text, as seen in production use elsewhere. `TextractBlocks` and `DataAutomationBlocks` are written against the shapes AWS documents; Data Automation's result files in particular (`job_metadata.json`, then each segment's standard output and its `elements`) should be checked against a real job before it is relied on.
 
 ## Testing
 

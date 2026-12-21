@@ -31,9 +31,9 @@ export function shownParse(overrides: Partial<Parse> = {}): Parse {
   return parse({
     markdown: '# Invoice 1234',
     blocks: [
-      { reference: 'p1-b1', page: 1, type: 'title', text: 'Invoice 1234', box: { left: 0.1, top: 0.05, width: 0.4, height: 0.05 }, grounding: 'measured', confidence: 0.99 },
-      { reference: 'p1-b2', page: 1, type: 'text', text: 'Total due: $1,250.00', box: { left: 0.6, top: 0.6, width: 0.3, height: 0.04 }, grounding: 'measured', confidence: 0.55 },
-      { reference: 'p2-b1', page: 2, type: 'text', text: 'Terms: net 30', box: null, grounding: 'estimated', confidence: null }
+      { reference: 'p1-b1', page: 1, type: 'title', level: 1, text: 'Invoice 1234', box: { left: 0.1, top: 0.05, width: 0.4, height: 0.05 }, grounding: 'measured', confidence: 0.99 },
+      { reference: 'p1-b2', page: 1, type: 'text', level: null, text: 'Total due: $1,250.00', box: { left: 0.6, top: 0.6, width: 0.3, height: 0.04 }, grounding: 'measured', confidence: 0.55 },
+      { reference: 'p2-b1', page: 2, type: 'text', level: null, text: 'Terms: net 30', box: null, grounding: 'estimated', confidence: null }
     ],
     ...overrides
   })

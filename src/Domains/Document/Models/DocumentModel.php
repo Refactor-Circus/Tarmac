@@ -16,7 +16,8 @@ use RefactorCircus\Tarmac\Support\Tables;
 
 /**
  * An uploaded PDF or image, owned by the user who uploaded it. The file
- * itself is on the disk the document names.
+ * itself is on the disk the document names: Tarmac's own, or, for an
+ * adopted document, wherever the app already kept it.
  *
  * @property int $id
  * @property string $uuid
@@ -28,6 +29,7 @@ use RefactorCircus\Tarmac\Support\Tables;
  * @property string $path
  * @property int $bytes
  * @property string $sha256
+ * @property bool $adopted
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Collection<int, ParseModel> $parses
@@ -39,6 +41,11 @@ final class DocumentModel extends Model
 
     protected $guarded = ['id'];
 
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['adopted' => false];
+
     public function getTable(): string
     {
         return Tables::name('documents');
@@ -49,7 +56,7 @@ final class DocumentModel extends Model
      */
     protected function casts(): array
     {
-        return ['bytes' => 'integer'];
+        return ['bytes' => 'integer', 'adopted' => 'boolean'];
     }
 
     /**

@@ -11,6 +11,7 @@ use RefactorCircus\Keystone\Models\Concerns\DispatchesModelEvents;
 use RefactorCircus\Tarmac\Domains\Parse\Enums\BlockType;
 use RefactorCircus\Tarmac\Domains\Parse\Enums\Grounding;
 use RefactorCircus\Tarmac\Domains\Parse\Support\Box;
+use RefactorCircus\Tarmac\Domains\Parse\Support\ParsedBlock;
 use RefactorCircus\Tarmac\Support\Tables;
 
 /**
@@ -23,6 +24,7 @@ use RefactorCircus\Tarmac\Support\Tables;
  * @property int $page
  * @property int $position
  * @property BlockType $type
+ * @property int|null $level
  * @property string $text
  * @property float|null $left
  * @property float|null $top
@@ -55,6 +57,7 @@ final class BlockModel extends Model
             'page' => 'integer',
             'position' => 'integer',
             'type' => BlockType::class,
+            'level' => 'integer',
             'grounding' => Grounding::class,
             'left' => 'float',
             'top' => 'float',
@@ -82,5 +85,13 @@ final class BlockModel extends Model
         }
 
         return new Box($this->left, $this->top, $this->width, $this->height);
+    }
+
+    /**
+     * The block as its parser read it.
+     */
+    public function toParsedBlock(): ParsedBlock
+    {
+        return new ParsedBlock($this->page, $this->type, $this->text, $this->box(), $this->grounding, $this->confidence, $this->level);
     }
 }
