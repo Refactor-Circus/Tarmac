@@ -1,6 +1,15 @@
 # Release Notes
 
-## [Unreleased](https://github.com/Refactor-Circus/Tarmac/compare/v0.3.0...HEAD)
+## [Unreleased](https://github.com/Refactor-Circus/Tarmac/compare/v0.3.1...HEAD)
+
+## [v0.3.1](https://github.com/Refactor-Circus/Tarmac/compare/v0.3.0...v0.3.1) - 2026-12-30
+
+Released as v0.3.1, a patch release with no change for consumers.
+
+### Changed
+
+- Development tooling: the agent workflow plugin and its shared standards package are no longer dev dependencies (`require-dev`, the Composer repositories and plugins, CI, `.gitignore` and the agent hooks), and `AGENTS.md` points only at the package's own standards in `docs/agent/`.
+- The old agent spec records under `docs/agent/specs/` are removed; git history keeps them.
 
 ## [v0.3.0](https://github.com/Refactor-Circus/Tarmac/compare/v0.2.0...v0.3.0) - 2026-12-21
 
@@ -37,6 +46,7 @@ Released as v0.3.0.
   
   ```bash
   cp vendor/refactor-circus/tarmac/database/migrations/*.php database/migrations/
+  
   
   
   ```
