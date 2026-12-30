@@ -11,14 +11,11 @@ use Laravel\Mcp\Server\Tool;
 use RefactorCircus\Keystone\Testing\FakePermissions;
 use RefactorCircus\Keystone\Testing\McpTools;
 use RefactorCircus\Keystone\Testing\Parity;
-use RefactorCircus\Standards\Pest\ArchPreset;
 use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
 use RefactorCircus\Tarmac\Facades\Tarmac;
 use RefactorCircus\Tarmac\Mcp\TarmacServer;
 use RefactorCircus\Tarmac\Support\Authorization\TarmacAbilities;
 use RefactorCircus\Tarmac\Tests\TestCase;
-
-ArchPreset::register();
 
 uses(TestCase::class)->in('Feature');
 

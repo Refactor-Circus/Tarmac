@@ -40,8 +40,6 @@ it('installs its suite packages from their repositories', function (): void {
         'https://github.com/Refactor-Circus/Cortex.git',
         'https://github.com/Refactor-Circus/Impex.git',
         'https://github.com/Refactor-Circus/Keen.git',
-        'https://github.com/Refactor-Circus/Ringside.git',
-        'https://github.com/Refactor-Circus/Standards.git',
     ]);
 });
 
