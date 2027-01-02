@@ -12,9 +12,11 @@ use RefactorCircus\Tarmac\Domains\Analysis\Enums\AnalysisKind;
 use RefactorCircus\Tarmac\Domains\Analysis\Enums\AnalysisStatus;
 use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisRequestedActionEvent;
 use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisRequestingActionEvent;
+use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisRequestingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Analysis\Models\AnalysisModel;
 use RefactorCircus\Tarmac\Domains\Parse\Enums\ParseStatus;
 use RefactorCircus\Tarmac\Domains\Parse\Models\ParseModel;
+use Throwable;
 
 /**
  * Ask for a schema of the fields a parsed document holds, to extract with. Stores a pending analysis; its Impex run starts once this commits and the parse is complete.
@@ -23,9 +25,17 @@ final class SuggestSchemaAction extends Action
 {
     protected function handle(ParseModel $parse, SuggestSchemaData $data = new SuggestSchemaData): AnalysisModel
     {
-        AnalysisRequestingActionEvent::dispatch($parse, AnalysisKind::Schema);
+        $announced = [$parse, AnalysisKind::Schema];
 
-        $result = DB::transaction(fn (): AnalysisModel => $this->perform($parse, $data));
+        AnalysisRequestingActionEvent::dispatch(...$announced);
+
+        try {
+            $result = DB::transaction(fn (): AnalysisModel => $this->perform($parse, $data));
+        } catch (Throwable $exception) {
+            AnalysisRequestingFailedActionEvent::dispatch($exception, ...$announced);
+
+            throw $exception;
+        }
 
         AnalysisRequestedActionEvent::dispatch($result);
 

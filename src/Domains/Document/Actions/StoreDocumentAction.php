@@ -15,6 +15,7 @@ use RefactorCircus\Keystone\Actions\Action;
 use RefactorCircus\Tarmac\Domains\Document\Data\StoreDocumentData;
 use RefactorCircus\Tarmac\Domains\Document\Events\DocumentStoredActionEvent;
 use RefactorCircus\Tarmac\Domains\Document\Events\DocumentStoringActionEvent;
+use RefactorCircus\Tarmac\Domains\Document\Events\DocumentStoringFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
 use RefactorCircus\Tarmac\Domains\Document\Services\DocumentStore;
 use Throwable;
@@ -34,7 +35,13 @@ final class StoreDocumentAction extends Action
     {
         DocumentStoringActionEvent::dispatch($data);
 
-        $result = DB::transaction(fn (): DocumentModel => $this->perform($data, $user));
+        try {
+            $result = DB::transaction(fn (): DocumentModel => $this->perform($data, $user));
+        } catch (Throwable $exception) {
+            DocumentStoringFailedActionEvent::dispatch($exception, $data);
+
+            throw $exception;
+        }
 
         DocumentStoredActionEvent::dispatch($result);
 

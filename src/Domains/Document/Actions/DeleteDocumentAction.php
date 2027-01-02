@@ -8,8 +8,10 @@ use Illuminate\Support\Facades\DB;
 use RefactorCircus\Keystone\Actions\Action;
 use RefactorCircus\Tarmac\Domains\Document\Events\DocumentDeletedActionEvent;
 use RefactorCircus\Tarmac\Domains\Document\Events\DocumentDeletingActionEvent;
+use RefactorCircus\Tarmac\Domains\Document\Events\DocumentDeletingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
 use RefactorCircus\Tarmac\Domains\Document\Services\DocumentStore;
+use Throwable;
 
 /**
  * Delete a document: its file, and everything parsed and extracted from it.
@@ -25,9 +27,15 @@ final class DeleteDocumentAction extends Action
     {
         DocumentDeletingActionEvent::dispatch($document);
 
-        DB::transaction(function () use ($document): void {
-            $this->perform($document);
-        });
+        try {
+            DB::transaction(function () use ($document): void {
+                $this->perform($document);
+            });
+        } catch (Throwable $exception) {
+            DocumentDeletingFailedActionEvent::dispatch($exception, $document);
+
+            throw $exception;
+        }
 
         DocumentDeletedActionEvent::dispatch($document);
     }

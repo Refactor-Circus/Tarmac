@@ -12,10 +12,12 @@ use RefactorCircus\Tarmac\Domains\Extraction\Data\ExtractFieldsData;
 use RefactorCircus\Tarmac\Domains\Extraction\Enums\ExtractionStatus;
 use RefactorCircus\Tarmac\Domains\Extraction\Events\ExtractionRequestedActionEvent;
 use RefactorCircus\Tarmac\Domains\Extraction\Events\ExtractionRequestingActionEvent;
+use RefactorCircus\Tarmac\Domains\Extraction\Events\ExtractionRequestingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Extraction\Models\ExtractionModel;
 use RefactorCircus\Tarmac\Domains\Extraction\Support\FieldSchema;
 use RefactorCircus\Tarmac\Domains\Parse\Enums\ParseStatus;
 use RefactorCircus\Tarmac\Domains\Parse\Models\ParseModel;
+use Throwable;
 
 /**
  * Ask for the fields of a schema to be extracted from a parse. Stores a pending extraction; its Impex run starts once this commits and the parse is complete, so one may be asked for while its parse is still running.
@@ -30,7 +32,13 @@ final class ExtractFieldsAction extends Action
     {
         ExtractionRequestingActionEvent::dispatch($parse, $data);
 
-        $result = DB::transaction(fn (): ExtractionModel => $this->perform($parse, $data));
+        try {
+            $result = DB::transaction(fn (): ExtractionModel => $this->perform($parse, $data));
+        } catch (Throwable $exception) {
+            ExtractionRequestingFailedActionEvent::dispatch($exception, $parse, $data);
+
+            throw $exception;
+        }
 
         ExtractionRequestedActionEvent::dispatch($result);
 

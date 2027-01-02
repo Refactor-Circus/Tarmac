@@ -12,8 +12,10 @@ use RefactorCircus\Tarmac\Domains\Parse\Data\ParseDocumentData;
 use RefactorCircus\Tarmac\Domains\Parse\Enums\ParseStatus;
 use RefactorCircus\Tarmac\Domains\Parse\Events\ParseRequestedActionEvent;
 use RefactorCircus\Tarmac\Domains\Parse\Events\ParseRequestingActionEvent;
+use RefactorCircus\Tarmac\Domains\Parse\Events\ParseRequestingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Parse\Models\ParseModel;
 use RefactorCircus\Tarmac\Domains\Parse\Services\Parsers;
+use Throwable;
 
 /**
  * Ask for a document to be parsed. Stores a pending parse; its Impex run starts once this commits, from the finished event.
@@ -28,7 +30,13 @@ final class ParseDocumentAction extends Action
     {
         ParseRequestingActionEvent::dispatch($document, $data);
 
-        $result = DB::transaction(fn (): ParseModel => $this->perform($document, $data));
+        try {
+            $result = DB::transaction(fn (): ParseModel => $this->perform($document, $data));
+        } catch (Throwable $exception) {
+            ParseRequestingFailedActionEvent::dispatch($exception, $document, $data);
+
+            throw $exception;
+        }
 
         ParseRequestedActionEvent::dispatch($result);
 

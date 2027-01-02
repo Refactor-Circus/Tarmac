@@ -10,10 +10,12 @@ use RefactorCircus\Keystone\Actions\Action;
 use RefactorCircus\Tarmac\Domains\Parse\Enums\ParseStatus;
 use RefactorCircus\Tarmac\Domains\Parse\Events\ParseSettledActionEvent;
 use RefactorCircus\Tarmac\Domains\Parse\Events\ParseSettlingActionEvent;
+use RefactorCircus\Tarmac\Domains\Parse\Events\ParseSettlingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Parse\Models\BlockModel;
 use RefactorCircus\Tarmac\Domains\Parse\Models\ParseModel;
 use RefactorCircus\Tarmac\Domains\Parse\Services\MarkdownAssembler;
 use RefactorCircus\Tarmac\Domains\Parse\Support\ParsedDocument;
+use Throwable;
 
 /**
  * Move a parse on: to running when its parser starts, then to completed, with the blocks it read, or failed. A settled parse never changes again.
@@ -28,7 +30,13 @@ final class SettleParseAction extends Action
     {
         ParseSettlingActionEvent::dispatch($parse, $status);
 
-        $result = DB::transaction(fn (): ParseModel => $this->perform($parse, $status, $parsed, $failure));
+        try {
+            $result = DB::transaction(fn (): ParseModel => $this->perform($parse, $status, $parsed, $failure));
+        } catch (Throwable $exception) {
+            ParseSettlingFailedActionEvent::dispatch($exception, $parse, $status);
+
+            throw $exception;
+        }
 
         ParseSettledActionEvent::dispatch($result);
 

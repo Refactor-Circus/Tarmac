@@ -6,8 +6,10 @@ namespace RefactorCircus\Tarmac\Domains\Extraction\Actions;
 
 use RefactorCircus\Keystone\Actions\Action;
 use RefactorCircus\Tarmac\Domains\Extraction\Events\ExtractionShowingActionEvent;
+use RefactorCircus\Tarmac\Domains\Extraction\Events\ExtractionShowingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Extraction\Events\ExtractionShownActionEvent;
 use RefactorCircus\Tarmac\Domains\Extraction\Models\ExtractionModel;
+use Throwable;
 
 /**
  * Show an extraction.
@@ -18,7 +20,13 @@ final class ShowExtractionAction extends Action
     {
         ExtractionShowingActionEvent::dispatch($extraction);
 
-        $result = $this->perform($extraction);
+        try {
+            $result = $this->perform($extraction);
+        } catch (Throwable $exception) {
+            ExtractionShowingFailedActionEvent::dispatch($exception, $extraction);
+
+            throw $exception;
+        }
 
         ExtractionShownActionEvent::dispatch($extraction);
 

@@ -6,8 +6,10 @@ namespace RefactorCircus\Tarmac\Domains\Document\Actions;
 
 use RefactorCircus\Keystone\Actions\Action;
 use RefactorCircus\Tarmac\Domains\Document\Events\DocumentShowingActionEvent;
+use RefactorCircus\Tarmac\Domains\Document\Events\DocumentShowingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Document\Events\DocumentShownActionEvent;
 use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
+use Throwable;
 
 /**
  * Show a document.
@@ -18,7 +20,13 @@ final class ShowDocumentAction extends Action
     {
         DocumentShowingActionEvent::dispatch($document);
 
-        $result = $this->perform($document);
+        try {
+            $result = $this->perform($document);
+        } catch (Throwable $exception) {
+            DocumentShowingFailedActionEvent::dispatch($exception, $document);
+
+            throw $exception;
+        }
 
         DocumentShownActionEvent::dispatch($document);
 
