@@ -20,7 +20,14 @@ class TarmacServiceProvider extends PackageServiceProvider
 {
     protected function definition(): Package
     {
-        return Package::make('tarmac', __NAMESPACE__)->label('Tarmac')->server(TarmacServer::class);
+        return Package::make('tarmac', __NAMESPACE__)
+            ->label('Tarmac')
+            ->server(TarmacServer::class)
+            ->feature('api', config: 'routes.enabled', default: true)
+            ->feature('mcp', config: 'mcp.web.enabled', default: true)
+            ->feature('history.api', config: 'keen.history.routes', default: false, strict: true)
+            ->feature('history.mcp', config: 'keen.history.mcp', default: false, strict: true)
+            ->feature('cortex', config: 'cortex.enabled', default: true, everyone: true);
     }
 
     public function register(): void

@@ -235,6 +235,20 @@ Neither calls a model. What the fake extractor answers is still checked against 
 
 The suite scripts every model and stands in for Textract and Bedrock Data Automation with fake clients, and for LandingAI with faked HTTP responses: nothing here has been run against a live Bedrock model, a live Textract, a live Data Automation project or LandingAI's live API. `LandingAiBlocks` is written against LandingAI's published OpenAPI document (Gen1, DPT-2); the 422 it answers a document over its sync page limit with is recognised by its "must not exceed" text, as seen in production use elsewhere. `TextractBlocks` and `DataAutomationBlocks` are written against the shapes AWS documents; Data Automation's result files in particular (`job_metadata.json`, then each segment's standard output and its `elements`) should be checked against a real job before it is relied on.
 
+## Features
+
+Each of these can be turned on and off. With [Laravel Pennant](https://laravel.com/docs/pennant) installed the flag decides, for everyone or for one user, and the config switch is only its starting value: once Pennant has stored a flag, change the flag and not the config. Without Pennant the config switch decides.
+
+| Flag | Config switch in `config/tarmac.php` | Default | What it covers |
+|---|---|---|---|
+| `tarmac.api` | `routes.enabled` | on | The JSON API |
+| `tarmac.mcp` | `mcp.web.enabled` | on | The web MCP server |
+| `tarmac.history.api` | `keen.history.routes` | on | The route that lists this package's history, served through Keen |
+| `tarmac.history.mcp` | `keen.history.mcp` | on | The history tool on the MCP server |
+| `tarmac.cortex` | `cortex.enabled` | on | Offering the MCP server and its tools to agents, with Cortex installed. One value for everyone |
+
+`Feature::for(null)->activate('tarmac.api')` sets a flag for everyone, and `Feature::for($user)->activate(...)` for one user. Pennant's own `database` store keeps what it has already given each user, so there also call `Feature::activateForEveryone('tarmac.api')`. With Pennant every route is registered and answers 404 while its flag is off. A flag says whether a feature exists; permissions still decide who may use it.
+
 ## Testing
 
 ```bash
