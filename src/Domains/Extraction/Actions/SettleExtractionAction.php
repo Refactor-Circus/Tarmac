@@ -10,8 +10,10 @@ use RefactorCircus\Keystone\Actions\Action;
 use RefactorCircus\Tarmac\Domains\Extraction\Enums\ExtractionStatus;
 use RefactorCircus\Tarmac\Domains\Extraction\Events\ExtractionSettledActionEvent;
 use RefactorCircus\Tarmac\Domains\Extraction\Events\ExtractionSettlingActionEvent;
+use RefactorCircus\Tarmac\Domains\Extraction\Events\ExtractionSettlingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Extraction\Models\ExtractionModel;
 use RefactorCircus\Tarmac\Domains\Extraction\Support\Review;
+use Throwable;
 
 /**
  * Move an extraction on: to running when its extractor starts, then to completed, with the reviewed fields, or failed. A settled extraction never changes again.
@@ -25,7 +27,13 @@ final class SettleExtractionAction extends Action
     {
         ExtractionSettlingActionEvent::dispatch($extraction, $status);
 
-        $result = DB::transaction(fn (): ExtractionModel => $this->perform($extraction, $status, $review, $failure, $usage));
+        try {
+            $result = DB::transaction(fn (): ExtractionModel => $this->perform($extraction, $status, $review, $failure, $usage));
+        } catch (Throwable $exception) {
+            ExtractionSettlingFailedActionEvent::dispatch($exception, $extraction, $status);
+
+            throw $exception;
+        }
 
         ExtractionSettledActionEvent::dispatch($result);
 

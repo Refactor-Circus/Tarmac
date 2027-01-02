@@ -15,8 +15,10 @@ use RefactorCircus\Keystone\Actions\Action;
 use RefactorCircus\Tarmac\Domains\Document\Data\AdoptDocumentData;
 use RefactorCircus\Tarmac\Domains\Document\Events\DocumentAdoptedActionEvent;
 use RefactorCircus\Tarmac\Domains\Document\Events\DocumentAdoptingActionEvent;
+use RefactorCircus\Tarmac\Domains\Document\Events\DocumentAdoptingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
 use RefactorCircus\Tarmac\Domains\Document\Services\DocumentStore;
+use Throwable;
 
 /**
  * Register a file that is already on one of the app's disks as a document,
@@ -38,7 +40,13 @@ final class AdoptDocumentAction extends Action
     {
         DocumentAdoptingActionEvent::dispatch($data);
 
-        $result = DB::transaction(fn (): DocumentModel => $this->perform($data, $user));
+        try {
+            $result = DB::transaction(fn (): DocumentModel => $this->perform($data, $user));
+        } catch (Throwable $exception) {
+            DocumentAdoptingFailedActionEvent::dispatch($exception, $data);
+
+            throw $exception;
+        }
 
         DocumentAdoptedActionEvent::dispatch($result);
 

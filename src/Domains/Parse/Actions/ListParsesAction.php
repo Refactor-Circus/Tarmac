@@ -10,7 +10,9 @@ use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
 use RefactorCircus\Tarmac\Domains\Parse\Data\ListParsesData;
 use RefactorCircus\Tarmac\Domains\Parse\Events\ParsesListedActionEvent;
 use RefactorCircus\Tarmac\Domains\Parse\Events\ParsesListingActionEvent;
+use RefactorCircus\Tarmac\Domains\Parse\Events\ParsesListingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Parse\Models\ParseModel;
+use Throwable;
 
 /**
  * The parses of a document, newest first, a cursor page at a time.
@@ -24,7 +26,13 @@ final class ListParsesAction extends Action
     {
         ParsesListingActionEvent::dispatch($document);
 
-        $result = $this->perform($document, $data);
+        try {
+            $result = $this->perform($document, $data);
+        } catch (Throwable $exception) {
+            ParsesListingFailedActionEvent::dispatch($exception, $document);
+
+            throw $exception;
+        }
 
         ParsesListedActionEvent::dispatch($document);
 

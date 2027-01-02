@@ -10,7 +10,9 @@ use RefactorCircus\Keystone\Actions\Action;
 use RefactorCircus\Tarmac\Domains\Document\Data\ListDocumentsData;
 use RefactorCircus\Tarmac\Domains\Document\Events\DocumentsListedActionEvent;
 use RefactorCircus\Tarmac\Domains\Document\Events\DocumentsListingActionEvent;
+use RefactorCircus\Tarmac\Domains\Document\Events\DocumentsListingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
+use Throwable;
 
 /**
  * Documents, newest first, a cursor page at a time.
@@ -25,7 +27,13 @@ final class ListDocumentsAction extends Action
     {
         DocumentsListingActionEvent::dispatch($data);
 
-        $result = $this->perform($data, $owner);
+        try {
+            $result = $this->perform($data, $owner);
+        } catch (Throwable $exception) {
+            DocumentsListingFailedActionEvent::dispatch($exception, $data);
+
+            throw $exception;
+        }
 
         DocumentsListedActionEvent::dispatch($data);
 

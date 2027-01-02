@@ -6,8 +6,10 @@ namespace RefactorCircus\Tarmac\Domains\Analysis\Actions;
 
 use RefactorCircus\Keystone\Actions\Action;
 use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisShowingActionEvent;
+use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisShowingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisShownActionEvent;
 use RefactorCircus\Tarmac\Domains\Analysis\Models\AnalysisModel;
+use Throwable;
 
 /**
  * Show an analysis.
@@ -18,7 +20,13 @@ final class ShowAnalysisAction extends Action
     {
         AnalysisShowingActionEvent::dispatch($analysis);
 
-        $result = $this->perform($analysis);
+        try {
+            $result = $this->perform($analysis);
+        } catch (Throwable $exception) {
+            AnalysisShowingFailedActionEvent::dispatch($exception, $analysis);
+
+            throw $exception;
+        }
 
         AnalysisShownActionEvent::dispatch($analysis);
 

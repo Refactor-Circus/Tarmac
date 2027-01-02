@@ -2,12 +2,18 @@
 
 declare(strict_types=1);
 
+use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisRequestedActionEvent;
 use RefactorCircus\Tarmac\Domains\Analysis\Models\AnalysisModel;
 use RefactorCircus\Tarmac\Domains\Analysis\Policies\AnalysisPolicy;
+use RefactorCircus\Tarmac\Domains\Document\Events\DocumentAdoptedActionEvent;
+use RefactorCircus\Tarmac\Domains\Document\Events\DocumentDeletedActionEvent;
+use RefactorCircus\Tarmac\Domains\Document\Events\DocumentStoredActionEvent;
 use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
 use RefactorCircus\Tarmac\Domains\Document\Policies\DocumentPolicy;
+use RefactorCircus\Tarmac\Domains\Extraction\Events\ExtractionRequestedActionEvent;
 use RefactorCircus\Tarmac\Domains\Extraction\Models\ExtractionModel;
 use RefactorCircus\Tarmac\Domains\Extraction\Policies\ExtractionPolicy;
+use RefactorCircus\Tarmac\Domains\Parse\Events\ParseRequestedActionEvent;
 use RefactorCircus\Tarmac\Domains\Parse\Models\BlockModel;
 use RefactorCircus\Tarmac\Domains\Parse\Models\ParseModel;
 use RefactorCircus\Tarmac\Domains\Parse\Policies\BlockPolicy;
@@ -443,6 +449,38 @@ return [
         'history' => [
             'routes' => filter_var(env('TARMAC_KEEN_HISTORY_ROUTES', true), FILTER_VALIDATE_BOOLEAN),
             'mcp' => filter_var(env('TARMAC_KEEN_HISTORY_MCP', true), FILTER_VALIDATE_BOOLEAN),
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Spotlight
+    |--------------------------------------------------------------------------
+    |
+    | refactor-circus/spotlight, the suite's analytics, tracks these events
+    | for signed-in users when it is installed. Without it, nothing reads
+    | this section.
+    |
+    | enabled: On by default (TARMAC_SPOTLIGHT_ENABLED). With Laravel Pennant
+    |          this is only the starting value of `tarmac.spotlight`.
+    | events:  The events to track, by class, and the name of each in your
+    |          analytics. Each stores the keys of its models and its enums,
+    |          numbers and booleans, never text. Remove a line to stop
+    |          tracking it, or add any other event of Tarmac's, such as a
+    |          failed one (`...FailedActionEvent`). `spotlight.events` in
+    |          Spotlight's own config wins over this list.
+    |
+    */
+
+    'spotlight' => [
+        'enabled' => filter_var(env('TARMAC_SPOTLIGHT_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'events' => [
+            DocumentStoredActionEvent::class => 'Document Stored',
+            DocumentAdoptedActionEvent::class => 'Document Adopted',
+            DocumentDeletedActionEvent::class => 'Tarmac Document Deleted',
+            ParseRequestedActionEvent::class => 'Parse Requested',
+            ExtractionRequestedActionEvent::class => 'Extraction Requested',
+            AnalysisRequestedActionEvent::class => 'Analysis Requested',
         ],
     ],
 

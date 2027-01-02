@@ -12,9 +12,11 @@ use RefactorCircus\Tarmac\Domains\Analysis\Enums\AnalysisKind;
 use RefactorCircus\Tarmac\Domains\Analysis\Enums\AnalysisStatus;
 use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisRequestedActionEvent;
 use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisRequestingActionEvent;
+use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysisRequestingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Analysis\Models\AnalysisModel;
 use RefactorCircus\Tarmac\Domains\Parse\Enums\ParseStatus;
 use RefactorCircus\Tarmac\Domains\Parse\Models\ParseModel;
+use Throwable;
 
 /**
  * Ask which type of document each page of a parse is, and where one document ends and the next begins. Stores a pending analysis; its Impex run starts once this commits and the parse is complete.
@@ -23,9 +25,17 @@ final class SplitParseAction extends Action
 {
     protected function handle(ParseModel $parse, SplitParseData $data): AnalysisModel
     {
-        AnalysisRequestingActionEvent::dispatch($parse, AnalysisKind::Split);
+        $announced = [$parse, AnalysisKind::Split];
 
-        $result = DB::transaction(fn (): AnalysisModel => $this->perform($parse, $data));
+        AnalysisRequestingActionEvent::dispatch(...$announced);
+
+        try {
+            $result = DB::transaction(fn (): AnalysisModel => $this->perform($parse, $data));
+        } catch (Throwable $exception) {
+            AnalysisRequestingFailedActionEvent::dispatch($exception, ...$announced);
+
+            throw $exception;
+        }
 
         AnalysisRequestedActionEvent::dispatch($result);
 

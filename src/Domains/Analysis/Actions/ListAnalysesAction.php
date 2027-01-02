@@ -9,8 +9,10 @@ use RefactorCircus\Keystone\Actions\Action;
 use RefactorCircus\Tarmac\Domains\Analysis\Data\ListAnalysesData;
 use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysesListedActionEvent;
 use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysesListingActionEvent;
+use RefactorCircus\Tarmac\Domains\Analysis\Events\AnalysesListingFailedActionEvent;
 use RefactorCircus\Tarmac\Domains\Analysis\Models\AnalysisModel;
 use RefactorCircus\Tarmac\Domains\Parse\Models\ParseModel;
+use Throwable;
 
 /**
  * The analyses made of a parse, newest first, a cursor page at a time.
@@ -24,7 +26,13 @@ final class ListAnalysesAction extends Action
     {
         AnalysesListingActionEvent::dispatch($parse);
 
-        $result = $this->perform($parse, $data);
+        try {
+            $result = $this->perform($parse, $data);
+        } catch (Throwable $exception) {
+            AnalysesListingFailedActionEvent::dispatch($exception, $parse);
+
+            throw $exception;
+        }
 
         AnalysesListedActionEvent::dispatch($parse);
 
