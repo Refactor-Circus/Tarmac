@@ -4,6 +4,7 @@
 
 ### Added
 
+- Keen's audit of Tarmac is behind the `tarmac.keen` feature, on by default: with Pennant the flag decides, without it `tarmac.audit.enabled` (`TARMAC_AUDIT_ENABLED`) does, as before.
 - Every feature can be turned on and off with a [Laravel Pennant](https://laravel.com/docs/pennant) flag, `tarmac.{feature}`, starting at its config switch. Without Pennant the config switches decide, as before. See "Features" in the README.
 - Every action fires a failed event, `...FailedActionEvent`, when it throws. The exception still reaches the caller.
 - With Spotlight installed, the events in `tarmac.spotlight.events` are tracked for signed-in users, behind the `tarmac.spotlight` feature (`TARMAC_SPOTLIGHT_ENABLED`, on by default).

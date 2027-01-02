@@ -439,6 +439,9 @@ return [
     |          ability, one record's history `view` on it. Keen's own
     |          KEEN_HISTORY_ENABLED switches every package's history off.
     |
+    | With Laravel Pennant, `audit.enabled` is only the starting value of the
+    | `tarmac.keen` flag, which then decides, for everyone.
+    |
     */
 
     'audit' => [
