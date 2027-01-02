@@ -15,9 +15,11 @@ use RefactorCircus\Tarmac\Domains\Document\Models\DocumentModel;
 use RefactorCircus\Tarmac\Facades\Tarmac;
 use RefactorCircus\Tarmac\Mcp\TarmacServer;
 use RefactorCircus\Tarmac\Support\Authorization\TarmacAbilities;
+use RefactorCircus\Tarmac\Tests\PennantTestCase;
 use RefactorCircus\Tarmac\Tests\TestCase;
 
 uses(TestCase::class)->in('Feature');
+uses(PennantTestCase::class)->in('Pennant');
 
 /**
  * Lets a test boot the application again with config set before the
